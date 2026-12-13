@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="ขยะเดินได้: หุ่นยนต์แมงมุมหกขาเก็บและแยกขยะด้วย AI พร้อมโมเดลจำลอง 3D">
+<title>ขยะเดินได้</title>
+<meta name="claude:search" content="หน้าสรุปโปรเจกต์หุ่นยนต์แมงมุมหกขาเก็บขยะ พร้อมโมเดล 3D ที่เดินเองได้ ใช้ AI จำลองการตรวจจับและแยกขยะลงถุงที่ก้น ปรับ gait ความยาวก้าว และความสูงลำตัวได้ มีตารางคำนวณแรงบิด เสถียรภาพ ความเร็ว พลังงาน และรายการชิ้นส่วนแบบ hexapod robot simulator">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work-ish project pitch: clear, engineered, a little playful
+   IDEA a municipal waste-sorting machine: Thai bin colours (yellow/blue/green/red) as the working palette
+   PICTURE the live 3D spider robot walking, detecting, picking and sorting trash into its abdomen bag
+   COLOUR deep bin-green band, white ground, yellow accent, blue/green/red as category colours only
+   TYPE Kanit display + IBM Plex Sans Thai text
+   LAYOUT laptop: title row, then sim (left) + control panel (right); phone: title, sim, controls stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1411);--ink:light-dark(#12201a,#e6eee8);--mut:light-dark(#53635b,#9db0a6);--line:light-dark(#dde4de,#243129);--panel:light-dark(#f2f6f2,#131d18);--band:light-dark(#0e4a33,#0a2a1e);--bandink:#f1f6ef;--bandmut:#a9c7b6;--bandpanel:light-dark(#0b3c29,#081f16);--yel:#ffc61a;--rec:#e9ad00;--gen:#2f6fe0;--org:#2f9e44;--haz:#e0313f;--scene:light-dark(#dfe4dc,#1a221e);--ground:light-dark(#cfd6cb,#202a25);--grid:light-dark(#b9c2b5,#2c3832)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(40px,6vw,64px)}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:.4em}
+h3{font-size:19px;margin-bottom:.3em}
+p{margin:.4em 0 .8em}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:20px}
+.lead{max-width:62ch;color:var(--bandmut);font-size:17px;margin:.5em 0 0}
+.lead b{color:var(--bandink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:4px 10px;border-radius:99px;background:var(--bandpanel);white-space:nowrap}
+.chip i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
+.stage{position:relative;height:clamp(380px,64vh,640px);border-radius:14px;overflow:hidden;background:var(--scene);touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.hud{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.hud span{background:rgba(10,20,15,.82);color:#f1f6ef;font-size:14px;padding:5px 10px;border-radius:8px}
+.hud .alert{background:rgba(224,49,63,.92)}
+.hint{position:absolute;right:12px;bottom:10px;font-size:13px;color:#33433b;background:rgba(255,255,255,.7);padding:2px 8px;border-radius:6px;pointer-events:none}
+.det{position:absolute;border:2px solid var(--c);border-radius:4px;pointer-events:none;transform:translate(-50%,-50%)}
+.det span{position:absolute;left:-2px;bottom:100%;margin-bottom:2px;background:var(--c);color:#fff;font-size:13px;line-height:1.3;padding:2px 6px;border-radius:4px 4px 4px 0;white-space:nowrap}
+.panel{background:var(--bandpanel);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;color:var(--bandink)}
+.lab{font-size:14px;color:var(--bandmut);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.lab output{color:var(--bandink);font-weight:600;white-space:nowrap}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:rgba(0,0,0,.25);padding:4px;border-radius:10px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{font:inherit;font-size:14px;border:0;border-radius:7px;padding:8px 4px;min-height:38px;background:transparent;color:var(--bandink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--yel);color:#1b1500;font-weight:600}
+.seg button:focus-visible,.pad button:focus-visible,.btn:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--yel);height:28px;margin:0}
+.ro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ro div{background:rgba(0,0,0,.22);border-radius:8px;padding:6px 10px}
+.ro small{display:block;font-size:13px;color:var(--bandmut)}
+.ro b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#gc{width:100%;height:118px;display:block}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.bin{background:rgba(0,0,0,.22);border-radius:8px;padding:6px 8px;font-size:13px}
+.bin .bar{height:6px;background:rgba(255,255,255,.12);border-radius:3px;margin-top:4px;overflow:hidden}
+.bin .bar i{display:block;height:100%;width:0;background:var(--c);transition:width .3s}
+.bin b{font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--bandink);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.08)}
+.pad{display:grid;grid-template-columns:repeat(3,48px);gap:4px;justify-content:center}
+.pad button{height:44px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:var(--bandink);font-size:18px;cursor:pointer;touch-action:none}
+.pad button:active{background:var(--yel);color:#1b1500}
+.spec{font-size:13px;color:var(--bandmut);margin-top:10px}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;position:relative;margin-top:18px}
+.flow::before{content:"";position:absolute;left:8%;right:8%;top:17px;height:4px;background:var(--band);border-radius:2px}
+.st{position:relative;padding:0 10px;text-align:left}
+.st .dot{width:38px;height:38px;border-radius:50%;background:var(--bg);border:4px solid var(--band);display:grid;place-items:center;font-weight:600;font-family:Kanit;position:relative}
+.st:nth-child(2) .dot,.st:nth-child(3) .dot{border-color:var(--yel)}
+.st h3{margin-top:10px;font-size:18px}
+.st p{font-size:15px;color:var(--mut);margin:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.card{background:var(--panel);border-radius:12px;padding:18px 20px}
+.big{font-family:Kanit;font-size:clamp(30px,4vw,42px);line-height:1;white-space:nowrap}
+.big small{font-size:16px;color:var(--mut);font-family:"IBM Plex Sans Thai"}
+.mut{color:var(--mut)}
+.tq{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.tq .r{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:15px}
+.tq .tr{position:relative;height:22px;background:var(--panel);border-radius:4px}
+.tq .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--band)}
+.tq .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tq .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--haz)}
+.tq .mk.s{background:var(--rec)}
+.axis{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;font-size:13px;color:var(--mut)}
+.axis div{position:relative;height:18px}
+.axis span{position:absolute;transform:translateX(-50%)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mut)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+pre{background:var(--panel);border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.55;overflow-x:auto;margin:0}
+ul{padding-left:1.2em;margin:.4em 0}
+li{margin:.25em 0}
+.src{columns:2;column-gap:32px;font-size:14px;color:var(--mut)}
+.src a{overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;background:var(--panel);color:var(--mut);margin-left:6px;vertical-align:2px}
+@media(max-width:980px){.sim{grid-template-columns:minmax(0,1fr)}.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.panel>.wide{grid-column:1/-1}}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:24px}.flow::before{display:none}.src{columns:1}}
+@media(max-width:600px){.panel{display:flex}.stage{height:min(62svh,460px)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.tq .r,.axis{grid-template-columns:96px minmax(0,1fr) 54px;font-size:14px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);flex:none}}
+@media(prefers-reduced-motion:reduce){.bin .bar i{transition:none}}
+</style>
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+</head>
+<body>
+<header class="band hero">
+<div class="wrap">
+ <div class="top">
+  <div>
+   <h1>ขยะเดินได้</h1>
+   <p class="lead">หุ่นยนต์แมงมุมหกขาที่ <b>เดินเข้าไปในที่ที่รถเข็นหรือหุ่นล้อเข้าไม่ถึง</b> ใช้ AI มองหาขยะและแยกประเภท แล้วใช้แขนหยิบลง <b>ถุงขยะที่ก้น</b> ซึ่งแบ่งเป็นช่องตามสีถังขยะ</p>
+  </div>
+  <div class="chips" aria-label="ประเภทขยะ">
+   <span class="chip" style="--c:var(--rec)"><i></i>รีไซเคิล</span>
+   <span class="chip" style="--c:var(--gen)"><i></i>ทั่วไป</span>
+   <span class="chip" style="--c:var(--org)"><i></i>อินทรีย์</span>
+   <span class="chip" style="--c:var(--haz)"><i></i>อันตราย (ไม่หยิบ แต่แจ้งเตือน)</span>
+  </div>
+ </div>
+
+ <div class="sim">
+  <div class="stage" id="stage">
+   <div class="hud"><span id="st">กำลังโหลดโมเดล 3D…</span><span id="hz" class="alert" hidden></span></div>
+   <div class="hint">ลากเพื่อหมุนกล้อง · เลื่อนเพื่อซูม</div>
+  </div>
+
+  <aside class="panel" aria-label="ควบคุมการจำลอง">
+   <div>
+    <div class="lab">โหมด</div>
+    <div class="seg two" id="mode">
+     <button id="m-auto" aria-pressed="true" data-m="auto">เก็บขยะอัตโนมัติ</button>
+     <button id="m-free" aria-pressed="false" data-m="free">บังคับเอง</button>
+    </div>
+   </div>
+   <div id="padbox" hidden>
+    <div class="lab">ปุ่มบังคับ (หรือใช้คีย์ W A S D)</div>
+    <div class="pad">
+     <span></span><button data-k="w" aria-label="เดินหน้า">▲</button><span></span>
+     <button data-k="a" aria-label="เลี้ยวซ้าย">◀</button><button data-k="s" aria-label="ถอยหลัง">▼</button><button data-k="d" aria-label="เลี้ยวขวา">▶</button>
+    </div>
+   </div>
+   <div>
+    <div class="lab">รูปแบบการเดิน (gait)</div>
+    <div class="seg" id="gait">
+     <button aria-pressed="true" data-g="tripod">Tripod</button>
+     <button aria-pressed="false" data-g="ripple">Ripple</button>
+     <button aria-pressed="false" data-g="wave">Wave</button>
+    </div>
+   </div>
+   <div class="wide">
+    <div class="lab">แผนภาพจังหวะขา <span>ขาว = แตะพื้น · เหลือง = ยกขา</span></div>
+    <canvas id="gc" aria-label="แผนภาพจังหวะขาทั้ง 6 ขา"></canvas>
+   </div>
+   <div>
+    <label class="lab" for="rS">ความยาวก้าว S <output id="oS">60 mm</output></label>
+    <input type="range" id="rS" min="20" max="90" step="5" value="60">
+    <label class="lab" for="rT">เวลา 1 รอบก้าว T <output id="oT">1.0 s</output></label>
+    <input type="range" id="rT" min="0.5" max="2" step="0.1" value="1">
+   </div>
+   <div>
+    <label class="lab" for="rH">ความสูงลำตัว <output id="oH">100 mm</output></label>
+    <input type="range" id="rH" min="80" max="130" step="5" value="100">
+    <label class="lab" for="rL">ยกขาสูง <output id="oL">35 mm</output></label>
+    <input type="range" id="rL" min="15" max="60" step="5" value="35">
+   </div>
+   <div class="ro wide">
+    <div><small>ความเร็ว v = S/(β·T)</small><b id="rv">–</b></div>
+    <div><small>ขาที่แตะพื้น</small><b id="rn">–</b></div>
+    <div><small>ระยะเสถียร SSM</small><b id="rs">–</b></div>
+    <div><small>แรงบิดต้นขา RF</small><b id="rq">–</b></div>
+    <div><small>มุมขา RF θ1 / θ2 / θ3</small><b id="rt">–</b></div>
+    <div><small>น้ำหนักรวม</small><b id="rm">–</b></div>
+   </div>
+   <div class="wide">
+    <div class="lab">ถุงขยะที่ก้น <span id="tot">เก็บไปแล้ว 0 ชิ้น</span></div>
+    <div class="bins">
+     <div class="bin" style="--c:var(--rec)">รีไซเคิล<br><b id="b-rec">0</b><div class="bar"><i id="g-rec"></i></div></div>
+     <div class="bin" style="--c:var(--gen)">ทั่วไป<br><b id="b-gen">0</b><div class="bar"><i id="g-gen"></i></div></div>
+     <div class="bin" style="--c:var(--org)">อินทรีย์<br><b id="b-org">0</b><div class="bar"><i id="g-org"></i></div></div>
+    </div>
+   </div>
+   <div class="row wide">
+    <button class="btn" id="play">หยุดชั่วคราว</button>
+    <button class="btn" id="reset">เริ่มใหม่</button>
+   </div>
+  </aside>
+ </div>
+ <p class="spec">โมเดลจำลองมีขา coxa 50 / femur 90 / tibia 140 mm และตัวหนัก 2.5 kg (ไม่รวมขยะ) · ใช้ IK และ gait ตามสูตรในหน้านี้ · การตรวจจับของ AI ในการจำลองเป็นค่าสมมติ</p>
+</div>
+</header>
+
+<section class="band">
+<div class="wrap">
+ <h2>ทำงานยังไง: จากกล้องถึงถุงขยะ</h2>
+ <p class="mut" style="max-width:70ch">ใช้ AI เฉพาะงาน "มองแล้วตัดสินใจ" ส่วนการเดินใช้คณิตศาสตร์ (IK + gait) ทั้งหมด ไม่ต้องใช้ AI ทำให้ประหยัดทั้งไฟและพลังประมวลผล</p>
+ <div class="flow">
+  <div class="st"><div class="dot">1</div><h3>มองหา</h3><p>กล้องหน้าหัวสแกนพื้นที่ระยะประมาณ 1.3 m มุมกว้างประมาณ 110°</p></div>
+  <div class="st"><div class="dot">2</div><h3>AI จำแนก</h3><p>โมเดล YOLO ขนาดเล็กแยก 4 ประเภท: รีไซเคิล, ทั่วไป, อินทรีย์, อันตราย</p></div>
+  <div class="st"><div class="dot">3</div><h3>ตัดสินใจ</h3><p>ถ้ามั่นใจ ≥ 0.6 ให้หยิบ ถ้าเป็นของอันตรายให้แจ้งเตือนและเดินเลี่ยง</p></div>
+  <div class="st"><div class="dot">4</div><h3>เดินเข้าหา</h3><p>คุมเลี้ยวด้วยมุมไปยังเป้าหมาย แล้วหยุดเมื่อขยะอยู่ในระยะแขน (ประมาณ 200 mm)</p></div>
+  <div class="st"><div class="dot">5</div><h3>หยิบ</h3><p>แขน 2 ข้อต่อบนป้อมหมุน คำนวณมุมด้วย IK แบบเดียวกับขา</p></div>
+  <div class="st"><div class="dot">6</div><h3>แยกลงช่อง</h3><p>ถุงที่ก้นแบ่ง 3 ช่องตามสี ถ้าถุงเต็มจะกลับไปเทที่จุดทิ้ง</p></div>
+ </div>
+
+ <div class="grid2" style="margin-top:36px">
+  <div>
+   <h3>ใช้ AI ให้คุ้ม</h3>
+   <ul>
+    <li><b>ประมวลผลบนตัวหุ่น (edge)</b> ด้วย Raspberry Pi 5 + Camera Module 3 หรือ Raspberry Pi AI Camera ที่ประมวลผลในตัวกล้อง จึงไม่ต้องพึ่งอินเทอร์เน็ต</li>
+    <li><b>ใช้โมเดลเล็ก</b> (YOLO รุ่น nano) แล้วเทรนต่อด้วยชุดข้อมูล TACO (ภาพขยะในสภาพจริง ราว 1,500 ภาพ 60 หมวด) ร่วมกับภาพขยะที่ถ่ายเองในพื้นที่จริง และยุบคลาสเหลือ 4 ประเภทตามสีถัง</li>
+    <li><b>ใช้ AI เป็นช่วง</b>: ตอนเดินตรวจที่ประมาณ 5 fps แล้วหยุดยืนยันอีกครั้งก่อนหยิบ ช่วยลดไฟและลดการหยิบผิด</li>
+    <li><b>เก็บข้อมูลกลับมาใช้</b>: บันทึกภาพที่ AI ไม่มั่นใจไว้ แล้วนำไปเทรนรอบถัดไป ยิ่งใช้งานยิ่งแม่นขึ้น</li>
+   </ul>
+  </div>
+  <div>
+   <h3>ทำไมต้องเป็นแมงมุม ไม่ใช้ล้อ</h3>
+   <ul>
+    <li>ข้ามขอบทางเท้า หญ้า กรวด และพื้นต่างระดับได้ เพราะขาแต่ละข้างเลือกจุดวางเท้าเองได้</li>
+    <li>ตอนหยิบของ ขาทั้ง 6 แตะพื้นพร้อมกัน ตัวจึงนิ่งเหมือนมีขาตั้ง</li>
+    <li>แมงมุมจริงเดินแบบ "alternating tetrapod" คือขยับขาทีละกลุ่ม กลุ่มละ 4 ขา (Barth 2021) หุ่นหกขาใช้หลักเดียวกันในรูปแบบ tripod</li>
+    <li>ขาแมงมุมมี 7 ปล้อง เราย่อเหลือ 3 ข้อต่อ (coxa / femur / tibia) คือ 18 servo</li>
+   </ul>
+  </div>
+ </div>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+<div class="wrap">
+ <h2>ถุงขยะเต็ม 0.5 kg ทำให้ต้นขาต้องออกแรงเพิ่ม 20%</h2>
+ <p class="mut" style="max-width:72ch">ต้นขา (femur) รับภาระมากที่สุดเสมอ คิดกรณีขาข้างเดียวรับน้ำหนักครึ่งตัว (mg/2) ตอนสลับกลุ่มขา คูณ 1.5 เผื่อแรงกระแทก แล้วเลือก servo ที่ stall ≥ 2 เท่าของค่าที่ได้ เพื่อให้ servo ไม่ร้อนและเฟืองไม่พัง</p>
+ <div class="grid2">
+  <div>
+   <div class="tq" id="tq"></div>
+   <div class="axis"><span></span><div id="ax"></div><span></span></div>
+   <div class="legend"><span><i style="background:var(--rec)"></i>ขั้นต่ำที่ยังเดินได้ (mg/2): 15 → 18 kg·cm</span><span><i style="background:var(--haz)"></i>แนะนำ (×1.5 ×2): 45 → 54 kg·cm</span></div>
+  </div>
+  <div class="grid2" style="gap:16px">
+   <div class="card"><div class="mut">แรงบิดต้นขา mg/3</div><div class="big">10 → 12 <small>kg·cm</small></div><p class="mut" style="margin:6px 0 0">ตัวเปล่า 2.5 kg → ถุงเต็ม 3.0 kg</p></div>
+   <div class="card"><div class="mut">CoG เลื่อนไปข้างหลัง</div><div class="big">36 <small>mm</small></div><p class="mut" style="margin:6px 0 0">ขยะ 0.5 kg อยู่หลังศูนย์กลาง 215 mm ระยะเสถียรจึงลดลงสูงสุดเท่านี้</p></div>
+   <div class="card"><div class="mut">ความเร็ว (S = 60 mm, T = 1 s)</div><div class="big">120 <small>mm/s</small></div><p class="mut" style="margin:6px 0 0">Tripod 120 · Ripple 90 · Wave 72 mm/s</p></div>
+   <div class="card"><div class="mut">เวลาเดินต่อแบต <span class="tag">ประมาณ</span></div><div class="big">12–24 <small>นาที</small></div><p class="mut" style="margin:6px 0 0">ใช้ไฟประมาณ 125 W · แบต 2S 5000 mAh ได้ 12 นาที, 10000 mAh ได้ 24 นาที</p></div>
+  </div>
+ </div>
+ <div class="grid3" style="margin-top:28px">
+  <div><h3>แก้ปัญหา CoG</h3><p>ย้ายแบต (ประมาณ 300 g) ไปไว้ด้านหน้า 120 mm จะลดการเลื่อนของ CoG จาก 36 เหลือประมาณ 24 mm หรือออกแบบให้ถุงห้อยใต้ลำตัวแทนที่จะยื่นไปข้างหลัง ในการจำลองด้านบน วงกลมบนพื้นคือ CoG และเส้นคือขอบสามเหลี่ยมรองรับ ลองดูว่า SSM ลดลงเมื่อถุงเริ่มเต็ม</p></div>
+  <div><h3>ช่อง servo ไม่พอ</h3><p>ขาใช้ 18 ช่อง และแขน + ตัวแยกช่องใช้อีก 5 รวมเป็น <b>23 ช่อง</b> Servo 2040 มีแค่ 18 ช่อง จึงต้องใช้ <b>PCA9685 × 2 (32 ช่อง)</b> หรือ Pololu Maestro 24</p></div>
+  <div><h3>ไฟต้องแยกวงจร</h3><p>servo ทั้งหมดดึงกระแสเฉลี่ยประมาณ 14 A และถ้า stall พร้อมกันจะพุ่งได้ถึงประมาณ 40 A ให้แยกไฟ Raspberry Pi (buck 5V 5A) ออกจากไฟ servo และใส่ตัวเก็บประจุ 1000–2200 µF ที่รางไฟ (ZeroBug เคยเจอปัญหา Pi รีบูตเพราะแรงดันตก)</p></div>
+ </div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+ <h2>ชิ้นส่วนที่แนะนำสำหรับขยะเดินได้</h2>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>ส่วน</th><th>ที่แนะนำ</th><th>จำนวน</th><th>เหตุผล / อ้างอิงงานจริง</th></tr></thead>
+  <tbody>
+   <tr><td data-l="ส่วน">ข้อต่อต้นขา + หน้าแข้ง</td><td data-l="แนะนำ">DSServo DS3235 (หรือรุ่น PRO)</td><td data-l="จำนวน" class="n">12</td><td data-l="เหตุผล">30–41 kg·cm ที่ 7.4 V และกันน้ำ IP67 MakeYourPet ใช้รุ่นนี้</td></tr>
+   <tr><td data-l="ส่วน">ข้อต่อสะโพก (coxa)</td><td data-l="แนะนำ">DSServo DS3225</td><td data-l="จำนวน" class="n">6</td><td data-l="เหตุผล">เร็ว 0.09 s/60° ทำให้ก้าวเร็วขึ้นประมาณ 44% (จากวิดีโอ)</td></tr>
+   <tr><td data-l="ส่วน">แขนหยิบ</td><td data-l="แนะนำ">DS3225 สำหรับฐานหมุน/ไหล่/ศอก, MG90S สำหรับมือจับ</td><td data-l="จำนวน" class="n">3 + 1</td><td data-l="เหตุผล">แนวเดียวกับ SpiderPi Pro ที่มีแขน 5DOF ยกของได้ >300 g</td></tr>
+   <tr><td data-l="ส่วน">ตัวเลือกช่องถุง</td><td data-l="แนะนำ">MG90S + ฝาเปิดปิดแบบหมุน</td><td data-l="จำนวน" class="n">1</td><td data-l="เหตุผล">หมุนรางให้ขยะลงช่องรีไซเคิล / ทั่วไป / อินทรีย์</td></tr>
+   <tr><td data-l="ส่วน">ตัวขับ servo</td><td data-l="แนะนำ">PCA9685 (I²C 16 ช่อง)</td><td data-l="จำนวน" class="n">2</td><td data-l="เหตุผล">ได้ 32 ช่อง พอสำหรับ 23 servo</td></tr>
+   <tr><td data-l="ส่วน">สมองเดิน (real-time)</td><td data-l="แนะนำ">ESP32-S3</td><td data-l="จำนวน" class="n">1</td><td data-l="เหตุผล">คำนวณ IK + gait ที่ 50 Hz (HexArth ใช้ ESP32 แบบเดียวกัน)</td></tr>
+   <tr><td data-l="ส่วน">สมอง AI</td><td data-l="แนะนำ">Raspberry Pi 5 + Camera Module 3 / AI Camera</td><td data-l="จำนวน" class="n">1</td><td data-l="เหตุผล">แยกงานระดับสูงออกจากงาน real-time แบบ ZeroBug (Pi + STM32)</td></tr>
+   <tr><td data-l="ส่วน">เซนเซอร์</td><td data-l="แนะนำ">IMU (MPU6050 / BNO085) + microswitch ที่ปลายเท้า</td><td data-l="จำนวน" class="n">1 + 6</td><td data-l="เหตุผล">รู้ว่าเท้าแตะพื้นแล้วหรือยัง (MakeYourPet ใช้ microswitch 6 ตัว)</td></tr>
+   <tr><td data-l="ส่วน">แบตเตอรี่</td><td data-l="แนะนำ">LiPo 2S 5000–10000 mAh</td><td data-l="จำนวน" class="n">1</td><td data-l="เหตุผล">ต่อ servo HV ตรงได้ และใช้ buck 5 V 5 A เลี้ยง Pi แยก</td></tr>
+   <tr><td data-l="ส่วน">โครงและขา</td><td data-l="แนะนำ">PETG (ขาใช้ PA-CF ได้) + ลูกปืน 623zz + horn อะลูมิเนียม</td><td data-l="จำนวน" class="n">18 ลูกปืน</td><td data-l="เหตุผล">PLA อ่อนตัวที่ประมาณ 55–60 °C ส่วน PAHT-CF รับแรงดึงได้ 92 MPa</td></tr>
+   <tr><td data-l="ส่วน">ปลายเท้า</td><td data-l="แนะนำ">TPU 95A</td><td data-l="จำนวน" class="n">6</td><td data-l="เหตุผล">กันลื่นและซับแรงกระแทก</td></tr>
+  </tbody>
+ </table></div>
+
+ <h3 style="margin-top:36px">งานจริงที่ใช้อ้างอิง</h3>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>โปรเจกต์</th><th>Servo</th><th>สมอง</th><th>จุดเด่น</th></tr></thead>
+  <tbody>
+   <tr><td data-l="โปรเจกต์">MakeYourPet (วิดีโอในโฟลเดอร์)</td><td data-l="Servo">DS3235 + DS3225 ×18</td><td data-l="สมอง">Servo 2040 + มือถือ Android</td><td data-l="จุดเด่น">เดินเร็ว มีโหมดเดินหลายแบบ</td></tr>
+   <tr><td data-l="โปรเจกต์">Hiwonder SpiderPi Pro</td><td data-l="Servo">bus servo 20 kg ×18 + แขน 5DOF</td><td data-l="สมอง">Raspberry Pi 4B/5</td><td data-l="จุดเด่น">มีกล้อง AI + แขนหยิบ ใกล้กับคอนเซปต์นี้ที่สุด</td></tr>
+   <tr><td data-l="โปรเจกต์">Waveshare HexArth</td><td data-l="Servo">bus servo 30 kg·cm ×18</td><td data-l="สมอง">ESP32 (+ Pi)</td><td data-l="จุดเด่น">หนัก 2.1 kg รับของได้ 1 kg ราคา $439.99</td></tr>
+   <tr><td data-l="โปรเจกต์">Lynxmotion Phoenix</td><td data-l="Servo">Hitec HS-645MG ×18</td><td data-l="สมอง">BotBoarduino + SSC-32U</td><td data-l="จุดเด่น">1.64 kg เดินได้ 0.25 m/s</td></tr>
+   <tr><td data-l="โปรเจกต์">ZeroBug</td><td data-l="Servo">EMAX ES08A ×18</td><td data-l="สมอง">Pi Zero + STM32</td><td data-l="จุดเด่น">ขนาดเล็ก แต่เจอปัญหาไฟตกจน Pi รีบูต</td></tr>
+   <tr><td data-l="โปรเจกต์">Instructables 3D Printed Hexapod</td><td data-l="Servo">MG996R ×18</td><td data-l="สมอง">Arduino Mega</td><td data-l="จุดเด่น">พิมพ์ PLA ทั้งตัว งบต่ำ</td></tr>
+  </tbody>
+ </table></div>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+<div class="wrap grid2">
+ <div>
+  <h2>สูตร IK ที่ใช้ในการจำลอง</h2>
+  <p>สูตรนี้แก้จาก Hexapod.txt ที่ยังขาด θ2 และใช้ θ3 เป็นมุมภายในของเข่า ผมทดสอบด้วยการคำนวณไปแล้วย้อนกลับ (IK→FK) ได้ตำแหน่งตรงเป้าทุกจุด</p>
+  <ul>
+   <li>เฟรมของขา: จุดกำเนิดอยู่ที่แกน coxa, x ชี้ออกนอกตัว, z ชี้ขึ้น</li>
+   <li>ก่อนเข้า IK ต้องแปลงพิกัดจากเฟรมลำตัวเป็นเฟรมขาด้วยมุมติดตั้งของขาแต่ละข้าง</li>
+   <li>ต้อง clamp ระยะ D ไว้เสมอ ไม่อย่างนั้น acos จะคืนค่า NaN</li>
+   <li>ความเร็ว v = S / (β·T) โดย β = 1/2, 2/3 และ 5/6 สำหรับ tripod, ripple และ wave</li>
+  </ul>
+ </div>
+<pre>θ1 = atan2(y, x)
+L  = √(x² + y²) − Lc
+D  = √(L² + z²)        ; |Lf−Lt| ≤ D ≤ Lf+Lt
+θ2 = atan2(z, L)
+   + acos((Lf² + D² − Lt²) / (2·Lf·D))
+γ  = acos((Lf² + Lt² − D²) / (2·Lf·Lt))
+θ3 = γ − 180°
+
+ตรวจด้วย FK:
+r = Lc + Lf·cos θ2 + Lt·cos(θ2+θ3)
+z = Lf·sin θ2 + Lt·sin(θ2+θ3)</pre>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+ <h3>แหล่งอ้างอิง</h3>
+ <div class="src">
+  <p>Barth F.G. (2021) A spider in motion, J Comp Physiol A 207:239–255 · <a href="https://doi.org/10.1007/s00359-020-01449-z">doi.org/10.1007/s00359-020-01449-z</a></p>
+  <p>MakeYourPet hexapod · <a href="https://github.com/MakeYourPet/hexapod">github.com/MakeYourPet/hexapod</a></p>
+  <p>Hiwonder SpiderPi Pro · <a href="https://www.hiwonder.com/products/spiderpi-pro">hiwonder.com/products/spiderpi-pro</a></p>
+  <p>Waveshare HexArth · <a href="https://www.waveshare.com/hexarth.htm">waveshare.com/hexarth.htm</a></p>
+  <p>DS3235 datasheet · <a href="https://hajim.rochester.edu/me/sites/kelley/me240/DS3235-270_datasheet.pdf">hajim.rochester.edu (PDF)</a></p>
+  <p>MG996R datasheet · <a href="https://people.ece.cornell.edu/land/courses/ece4760/FinalProjects/f2017/kmv48_rp625/kmv48_rp625/kmv48_rp625/MG996RTowerPro.pdf">cornell.edu (PDF)</a></p>
+  <p>Hiwonder LX-224 · <a href="https://www.hiwonder.com/products/lx-224">hiwonder.com/products/lx-224</a></p>
+  <p>Pimoroni Servo 2040 · <a href="https://shop.pimoroni.com/en-us/products/servo-2040">shop.pimoroni.com</a></p>
+  <p>ZeroBug · <a href="https://hackaday.io/project/180534-zerobug-diy-hexapod-robot">hackaday.io/project/180534</a></p>
+  <p>Lynxmotion Phoenix · <a href="https://wiki.lynxmotion.com/info/wiki/lynxmotion/view/ses-v1/ses-v1-robots/ses-v1-3-4-dof-hexapods/phoenix/">wiki.lynxmotion.com</a></p>
+  <p>Bambu PAHT-CF TDS · <a href="https://cdn.shopify.com/s/files/1/0380/5149/files/Bambu_PAHT-CF_Technical_Data_Sheet.pdf">PDF</a></p>
+  <p>RobotShop Robot Leg Torque Tutorial · <a href="https://community.robotshop.com/tutorials/show/robot-leg-torque-tutorial">community.robotshop.com</a></p>
+  <p>Ting, Blickhan &amp; Full (1994) Stability in hexapedal runners · <a href="https://cob.silverchair.com/jeb/article/197/1/251/33602/Dynamic-and-static-stability-in-hexapedal-runners">J Exp Biol</a></p>
+  <p>Instructables 3D Printed Hexapod Robot · <a href="https://www.instructables.com/3D-Printed-Hexapod-Robot">instructables.com</a></p>
+ </div>
+ <p class="mut" style="font-size:14px;margin-top:16px">ตัวเลขที่ระบุว่า "ประมาณ" มาจากสมมติฐานกระแสของ servo ต้องวัดจริงก่อนใช้ · ตัวเลขสเปก servo แต่ละล็อตอาจต่างกัน ควรเช็ก datasheet ของตัวที่ซื้อจริง</p>
+</div>
+</footer>
+
+<i id="probe" hidden></i>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,k)=>a+(b-a)*k;
+const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+
+/* ---------- torque chart (static) ---------- */
+{
+ const SV=[['MG996R @6V',11],['LX-224 @7.4V',20],['DS3225 @7.4V',25],['DS3235 @7.4V',35],['DS3235 PRO @7.4V',41]];
+ const MAX=60,pc=v=>v/MAX*100;
+ const mk=`<span class="mk s" style="left:${pc(15)}%"></span><span class="mk s" style="left:${pc(18)}%"></span><span class="mk" style="left:${pc(45)}%"></span><span class="mk" style="left:${pc(54)}%"></span>`;
+ $('#tq').innerHTML=SV.map(([n,v])=>`<div class="r"><span>${n}</span><div class="tr"><i style="width:${pc(v)}%"></i>${mk}</div><span class="v">${v} kg·cm</span></div>`).join('');
+ $('#ax').innerHTML=[0,15,30,45,60].map(v=>`<span style="left:${pc(v)}%">${v}</span>`).join('');
+}
+
+const stage=$('#stage'),stEl=$('#st'),hzEl=$('#hz');
+if(!window.THREE||!THREE.OrbitControls){stEl.textContent='โหลดโมเดล 3D ไม่สำเร็จ ลองรีเฟรชหน้า';return}
+
+const DEG=Math.PI/180,Lc=50,Lf=90,Lt=140,RH=95,RN=150,REACH=200,M0=2500,A1=135,A2=125,SH={x:30,y:38};
+const DEF=[{n:'RF',a:-42},{n:'RM',a:-90},{n:'RR',a:-140},{n:'LF',a:42},{n:'LM',a:90},{n:'LR',a:140}];
+const GAITS={
+ tripod:{b:1/2,o:{RF:0,RM:.5,RR:0,LF:.5,LM:0,LR:.5}},
+ ripple:{b:2/3,o:{RR:2/3,RM:1/3,RF:0,LR:1/6,LM:5/6,LF:.5}},
+ wave:{b:5/6,o:{RR:5/6,RM:4/6,RF:3/6,LR:2/6,LM:1/6,LF:0}}
+};
+const CAT={rec:{n:'รีไซเคิล',c:'#e9ad00'},gen:{n:'ทั่วไป',c:'#2f6fe0'},org:{n:'อินทรีย์',c:'#2f9e44'},haz:{n:'อันตราย',c:'#e0313f'}};
+const TYPES=[{k:'bottle',n:'ขวดพลาสติก',c:'rec',g:25,w:3,h:30},{k:'can',n:'กระป๋อง',c:'rec',g:15,w:2,h:28},{k:'paper',n:'กระดาษยับ',c:'rec',g:10,w:2,h:30},{k:'wrap',n:'ซองขนม',c:'gen',g:8,w:2,h:8},{k:'leaf',n:'เศษอาหาร',c:'org',g:40,w:2,h:12},{k:'bat',n:'ถ่านไฟฉาย',c:'haz',g:20,w:1,h:18}];
+const CAP=5;
+
+let gaitK='tripod',S=60,T=1,H=100,LIFT=35,mode='auto',paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let gph=0,cmdV=0,cmdW=0,sV=0,sW=0,act=0,state='seek',pk=null,timer=0,target=null;
+const pose={x:0,z:0,th:0};
+const cnt={rec:0,gen:0,org:0};let grams=0,total=0,hazSeen=0;
+const keys={};
+
+/* ---------- three setup ---------- */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,1,10,20000);camera.position.set(720,640,860);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.maxPolarAngle=1.45;controls.minDistance=350;controls.maxDistance=3600;controls.target.set(0,60,0);controls.enablePan=false;
+scene.add(new THREE.HemisphereLight(0xffffff,0x556655,.75));
+const sun=new THREE.DirectionalLight(0xffffff,.85);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-900,right:900,top:900,bottom:-900,near:100,far:5000});sun.shadow.camera.updateProjectionMatrix();
+scene.add(sun,sun.target);
+const groundMat=new THREE.MeshStandardMaterial({roughness:1});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(14000,14000),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+let grid=null;
+const probe=$('#probe');
+const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+let INK='#111',YEL='#ffc61a',MUT='#999';
+function theme(){
+ const sc=css('--scene');scene.background=new THREE.Color(sc);scene.fog=new THREE.Fog(sc,2600,6500);
+ groundMat.color=new THREE.Color(css('--ground'));
+ if(grid)scene.remove(grid);
+ grid=new THREE.GridHelper(14000,70,css('--grid'),css('--grid'));grid.position.y=.6;scene.add(grid);
+ INK='#dfe9e2';YEL='#ffc61a';MUT=css('--bandmut');
+}
+theme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.1},o||{}));
+const mBody=M('#1d2a24'),mServo=M('#0f1213',{roughness:.4}),mLeg=M('#2a3a32'),mYel=M('#ffc61a',{roughness:.5}),mLens=M('#0a0d10',{roughness:.15,metalness:.6});
+const mesh=(g,m)=>{const x=new THREE.Mesh(g,m);x.castShadow=true;return x};
+function link(len,r0,r1,m){const g=new THREE.CylinderGeometry(r1,r0,len,10);g.rotateZ(-Math.PI/2);g.translate(len/2,0,0);return mesh(g,m)}
+
+/* body */
+const body=new THREE.Group();scene.add(body);
+{const ch=mesh(new THREE.CylinderGeometry(100,108,34,6),mBody);ch.rotation.y=Math.PI/6;body.add(ch);
+ const pl=mesh(new THREE.CylinderGeometry(70,86,8,6),mYel);pl.rotation.y=Math.PI/6;pl.position.y=20;body.add(pl);
+ const hd=mesh(new THREE.SphereGeometry(48,24,16),mBody);hd.scale.set(1.05,.7,1);hd.position.set(112,2,0);body.add(hd);
+ const ln=mesh(new THREE.CylinderGeometry(15,15,14,20),mLens);ln.rotation.z=-Math.PI/2;ln.position.set(160,8,0);body.add(ln);
+ const rg=new THREE.Mesh(new THREE.TorusGeometry(15,2.5,8,24),M('#4fd1c5',{emissive:'#1aa39a',emissiveIntensity:.6}));rg.rotation.y=Math.PI/2;rg.position.set(167,8,0);body.add(rg);
+ [[146,26,18],[146,26,-18],[150,18,32],[150,18,-32]].forEach(p=>{const e=mesh(new THREE.SphereGeometry(6,12,8),mLens);e.position.set(p[0],p[1],p[2]);body.add(e)});
+ const pd=link(45,22,22,mBody);pd.position.set(-100,10,0);pd.rotation.y=Math.PI;body.add(pd);}
+const abd=new THREE.Group();abd.position.set(-215,20,0);body.add(abd);
+{const rim=mesh(new THREE.TorusGeometry(92,5,8,32),mBody);rim.rotation.x=Math.PI/2;rim.position.y=45;abd.add(rim);
+ const bag=new THREE.Mesh(new THREE.SphereGeometry(110,32,20),M('#2f9e5b',{transparent:true,opacity:.38,roughness:.3,depthWrite:false}));bag.scale.set(1.2,.85,1);abd.add(bag);}
+const binMesh={};
+['rec','gen','org'].forEach((k,i)=>{const g=new THREE.CylinderGeometry(25,25,100,16);g.translate(0,50,0);const m=new THREE.Mesh(g,M(CAT[k].c,{roughness:.5}));m.position.set(0,-62,(i-1)*52);m.scale.y=.02;abd.add(m);binMesh[k]=m});
+
+/* legs */
+const legs=DEF.map(d=>{
+ const a=d.a*DEG,ca=Math.cos(a),sa=Math.sin(a);
+ const hip=new THREE.Group();hip.position.set(RH*ca,0,-RH*sa);hip.rotation.y=a;body.add(hip);
+ const cx=new THREE.Group();hip.add(cx);
+ cx.add(mesh(new THREE.BoxGeometry(30,34,22),mServo));cx.add(link(Lc,8,8,mLeg));
+ const fm=new THREE.Group();fm.position.x=Lc;cx.add(fm);
+ fm.add(mesh(new THREE.BoxGeometry(34,24,30),mServo));fm.add(link(Lf,10,8,mLeg));
+ const sp=link(Lf*.5,10.6,9.2,mYel);sp.position.x=Lf*.25;fm.add(sp);
+ const tb=new THREE.Group();tb.position.x=Lf;fm.add(tb);
+ tb.add(mesh(new THREE.SphereGeometry(12,14,10),mServo));tb.add(link(Lt,8,2.5,mLeg));
+ const ft=mesh(new THREE.SphereGeometry(5.5,10,8),mYel);ft.position.x=Lt;tb.add(ft);
+ return {n:d.n,a,ca,sa,hx:RH*ca,hz:-RH*sa,nx:(RH+RN)*ca,nz:-(RH+RN)*sa,cx,fm,tb,fx:0,fy:0,fz:0,st:true,t1:0,t2:0,t3:0,L:0};
+});
+
+/* arm */
+const tur=new THREE.Group();tur.position.set(SH.x,SH.y,0);body.add(tur);
+tur.add(mesh(new THREE.CylinderGeometry(22,26,16,16),mServo));
+const sh=new THREE.Group();tur.add(sh);sh.add(link(A1,9,8,mYel));
+const el=new THREE.Group();el.position.x=A1;sh.add(el);
+el.add(mesh(new THREE.SphereGeometry(11,12,10),mServo));el.add(link(A2,8,6,mLeg));
+const wr=new THREE.Group();wr.position.x=A2;el.add(wr);
+wr.add(mesh(new THREE.BoxGeometry(18,20,26),mServo));
+const fingers=[1,-1].map(s=>{const f=new THREE.Group();f.position.z=s*9;wr.add(f);const b=mesh(new THREE.BoxGeometry(30,6,4),mYel);b.position.x=17;f.add(b);f.userData.s=s;return f});
+const tip=new THREE.Object3D();tip.position.x=30;wr.add(tip);
+function ik2(r,y){let d=clamp(Math.hypot(r,y),Math.abs(A1-A2)+2,A1+A2-1);const b=Math.atan2(y,r),al=Math.acos(clamp((A1*A1+d*d-A2*A2)/(2*A1*d),-1,1)),g=Math.acos(clamp((A1*A1+A2*A2-d*d)/(2*A1*A2),-1,1));const qa=b+al,qb=b-al;return Math.sin(qa)>=Math.sin(qb)?[qa,-(Math.PI-g)]:[qb,Math.PI-g]}
+function setArm(yaw,r,y,open){tur.rotation.y=yaw;const q=ik2(r,y);sh.rotation.z=q[0];el.rotation.z=q[1];wr.rotation.z=-Math.PI/2-(q[0]+q[1]);fingers.forEach(f=>f.rotation.y=-f.userData.s*open*.45)}
+const REST=[70,60],TOP=[0,330],BAG=[-245,57];
+setArm(0,REST[0],REST[1],1);
+
+/* ground overlays */
+const cone=new THREE.Mesh(new THREE.CircleGeometry(1300,32,-55*DEG,110*DEG),new THREE.MeshBasicMaterial({color:0x4fd1c5,transparent:true,opacity:.12,depthWrite:false}));
+cone.rotation.x=-Math.PI/2;scene.add(cone);
+const polyPos=new Float32Array(8*3),polyGeo=new THREE.BufferGeometry();polyGeo.setAttribute('position',new THREE.BufferAttribute(polyPos,3));
+const polyMat=new THREE.LineBasicMaterial({color:0xffc61a});const poly=new THREE.Line(polyGeo,polyMat);scene.add(poly);
+const cogMat=new THREE.MeshBasicMaterial({color:0x2f9e44});const cog=new THREE.Mesh(new THREE.RingGeometry(9,17,24),cogMat);cog.rotation.x=-Math.PI/2;scene.add(cog);
+
+/* trash items */
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let items=[];
+function makeItem(t){const g=new THREE.Group();let m;
+ if(t.k==='bottle'){m=mesh(new THREE.CylinderGeometry(16,16,62,14).rotateZ(Math.PI/2),M('#a9dcef',{transparent:true,opacity:.85,roughness:.15}));g.add(m);const n=mesh(new THREE.CylinderGeometry(8,12,14,12).rotateZ(Math.PI/2),M('#a9dcef',{transparent:true,opacity:.85}));n.position.x=-38;g.add(n);const c=mesh(new THREE.CylinderGeometry(9,9,8,12).rotateZ(Math.PI/2),M('#2563c9'));c.position.x=-48;g.add(c);g.position.y=16}
+ else if(t.k==='can'){g.add(mesh(new THREE.CylinderGeometry(14,14,44,16).rotateZ(Math.PI/2),M('#c8cdd2',{metalness:.7,roughness:.3})));g.add(mesh(new THREE.CylinderGeometry(14.4,14.4,18,16).rotateZ(Math.PI/2),M('#d23a3a')));g.position.y=14}
+ else if(t.k==='paper'){m=mesh(new THREE.IcosahedronGeometry(20,0),M('#efece4',{flatShading:true}));m.scale.set(1.1,.8,1);g.add(m);g.position.y=15}
+ else if(t.k==='wrap'){g.add(mesh(new THREE.BoxGeometry(54,6,34),M('#8b5cf6')));const s=mesh(new THREE.BoxGeometry(54,6.5,8),M('#f97316'));g.add(s);g.position.y=3}
+ else if(t.k==='leaf'){m=mesh(new THREE.SphereGeometry(22,14,10),M('#6f8f2c'));m.scale.set(1.5,.35,.9);g.add(m);const b=mesh(new THREE.SphereGeometry(10,10,8),M('#8a5a2b'));b.position.set(14,4,6);b.scale.y=.6;g.add(b);g.position.y=6}
+ else {g.add(mesh(new THREE.CylinderGeometry(9,9,46,14).rotateZ(Math.PI/2),M('#1b1b1b')));const c=mesh(new THREE.CylinderGeometry(9.3,9.3,10,14).rotateZ(Math.PI/2),M('#c0782a',{metalness:.5}));c.position.x=18;g.add(c);g.position.y=9}
+ g.rotation.y=rnd()*Math.PI*2;return g}
+function spawn(n){
+ const W=TYPES.reduce((s,t)=>s+t.w,0);
+ for(let i=0;i<n;i++){
+  let r=rnd()*W,t=TYPES[0];for(const q of TYPES){r-=q.w;if(r<=0){t=q;break}}
+  let x,z,ok=false,tries=0;
+  while(!ok&&tries++<40){const a=rnd()*Math.PI*2,d=380+rnd()*1300;x=pose.x+Math.cos(a)*d;z=pose.z+Math.sin(a)*d;ok=items.every(o=>o.taken||Math.hypot(o.x-x,o.z-z)>260)}
+  const m=makeItem(t);m.position.x=x;m.position.z=z;scene.add(m);
+  items.push({t,x,z,m,taken:false,seen:false,conf:(0.8+rnd()*.18).toFixed(2)});
+ }
+}
+spawn(14);
+
+/* detection labels */
+const dets=Array.from({length:8},()=>{const d=document.createElement('div');d.className='det';d.hidden=true;const s=document.createElement('span');d.appendChild(s);stage.appendChild(d);return d});
+
+/* ---------- logic ---------- */
+const local=(x,z)=>{const dx=x-pose.x,dz=z-pose.z,c=Math.cos(pose.th),s=Math.sin(pose.th);return [dx*c-dz*s,dx*s+dz*c]};
+function startPick(it){it.taken=true;state='pick';pk={it,t:0,dropped:false};cmdV=cmdW=0;target=null}
+function deposit(it){it.m.visible=false;cnt[it.t.c]++;grams+=it.t.g;total++;updBins();
+ if(['rec','gen','org'].some(k=>cnt[k]>=CAP)){state='full';timer=2.8}}
+function updBins(){['rec','gen','org'].forEach(k=>{$('#b-'+k).textContent=cnt[k];$('#g-'+k).style.width=(cnt[k]/CAP*100)+'%';binMesh[k].scale.y=Math.max(.02,cnt[k]/CAP)});$('#tot').textContent=`เก็บไปแล้ว ${total} ชิ้น`}
+function emptyBag(){cnt.rec=cnt.gen=cnt.org=0;grams=0;updBins()}
+
+function autopilot(dt){
+ if(!target||target.taken){let best=null,bd=1e9;for(const it of items){if(it.taken||it.t.c==='haz')continue;const l=local(it.x,it.z),d=Math.hypot(l[0],l[1])+Math.abs(Math.atan2(-l[1],l[0]))*120;if(d<bd){bd=d;best=it}}target=best}
+ if(!target){spawn(12);return}
+ const l=local(target.x,target.z),err=Math.atan2(-l[1],l[0]),dist=Math.hypot(l[0],l[1]);
+ cmdW=clamp(err*2.2,-1,1);const al=Math.max(0,Math.cos(err));cmdV=clamp((dist-REACH)/160,-.4,1)*al*al;
+ for(const it of items){if(it.taken||it.t.c!=='haz')continue;const h=local(it.x,it.z);if(h[0]>40&&h[0]<380&&Math.abs(h[1])<130){cmdW+=h[1]>=0?.9:-.9}}
+ cmdW=clamp(cmdW,-1,1);
+ if(Math.abs(dist-REACH)<28&&Math.abs(err)<.12)startPick(target);
+}
+function freeDrive(){
+ cmdV=(keys.w?1:0)-(keys.s?.6:0);cmdW=(keys.a?1:0)-(keys.d?1:0);
+ for(const it of items){if(it.taken||it.t.c==='haz')continue;const l=local(it.x,it.z),d=Math.hypot(l[0],l[1]),e=Math.atan2(-l[1],l[0]);if(Math.abs(d-REACH)<45&&Math.abs(e)<.3){startPick(it);break}}
+}
+function pickStep(dt){
+ pk.t+=dt;const t=pk.t,it=pk.it;
+ const P=body.worldToLocal(new THREE.Vector3(it.x,it.t.h,it.z));
+ const dx=P.x-SH.x,dz=P.z,dy=P.y-SH.y,yawI=Math.atan2(-dz,dx),rI=Math.hypot(dx,dz);
+ let yaw=0,r=REST[0],y=REST[1],open=1,carry=false;
+ if(t<.35){yaw=yawI*ease(t/.35)}
+ else if(t<1.05){const k=ease((t-.35)/.7);yaw=yawI;r=lerp(REST[0],rI,k);y=lerp(REST[1],dy,k)}
+ else if(t<1.3){yaw=yawI;r=rI;y=dy;open=1-(t-1.05)/.25}
+ else if(t<2.2){carry=true;open=0;const k=(t-1.3)/.9;if(k<.5){const e=ease(k*2);yaw=yawI*(1-e);r=lerp(rI,TOP[0],e);y=lerp(dy,TOP[1],e)}else{const e=ease((k-.5)*2);r=lerp(TOP[0],BAG[0],e);y=lerp(TOP[1],BAG[1],e)}}
+ else if(t<2.45){r=BAG[0];y=BAG[1];open=(t-2.2)/.25;if(!pk.dropped){pk.dropped=true;deposit(it)}}
+ else if(t<3.05){const k=ease((t-2.45)/.6);r=lerp(BAG[0],REST[0],k);y=lerp(BAG[1],REST[1],k)}
+ else{pk=null;if(state==='pick')state=mode==='auto'?'seek':'free';setArm(0,REST[0],REST[1],1);return}
+ setArm(yaw,r,y,open);
+ if(carry){const v=new THREE.Vector3();tip.getWorldPosition(v);it.m.position.set(v.x,v.y-10,v.z)}
+}
+
+function legIK(L,fx,fy,fz){
+ const qx=fx-L.hx,qz=fz-L.hz,lx=qx*L.ca-qz*L.sa,lz=qx*L.sa+qz*L.ca;
+ const b=Math.atan2(-lz,lx),r=Math.hypot(lx,lz),Lh=r-Lc;
+ const D=clamp(Math.hypot(Lh,fy),Math.abs(Lf-Lt)+.5,Lf+Lt-.5);
+ const t2=Math.atan2(fy,Lh)+Math.acos(clamp((Lf*Lf+D*D-Lt*Lt)/(2*Lf*D),-1,1));
+ const gm=Math.acos(clamp((Lf*Lf+Lt*Lt-D*D)/(2*Lf*Lt),-1,1)),t3=gm-Math.PI;
+ L.cx.rotation.y=b;L.fm.rotation.z=t2;L.tb.rotation.z=t3;L.t1=b;L.t2=t2;L.t3=t3;L.L=Lh;
+}
+
+function step(dt){
+ if(pk){cmdV=cmdW=0;pickStep(dt)}
+ else if(state==='full'){cmdV=cmdW=0;timer-=dt;if(timer<=0){emptyBag();state=mode==='auto'?'seek':'free'}}
+ else if(mode==='auto')autopilot(dt);else freeDrive();
+ const G=GAITS[gaitK],b=G.b,vmax=S/(b*T),wmax=vmax/180;
+ const k=Math.min(1,dt*3);sV+=(cmdV-sV)*k;sW+=(cmdW-sW)*k;
+ act=clamp(Math.hypot(sV,sW*.8),0,1);
+ const vx=sV*vmax,w=sW*wmax;
+ pose.x+=vx*Math.cos(pose.th)*dt;pose.z+=-vx*Math.sin(pose.th)*dt;pose.th+=w*dt;
+ gph=(gph+dt/T)%1;
+ body.position.set(pose.x,H,pose.z);body.rotation.y=pose.th;
+ const lift=LIFT*Math.min(1,act*3);
+ for(const L of legs){
+  const ph=(gph+G.o[L.n])%1,pvx=-vx-w*L.nz,pvz=w*L.nx,Dx=pvx*b*T,Dz=pvz*b*T;
+  let fx,fy=-H,fz;
+  if(ph<b){const u=ph/b;fx=L.nx+Dx*(u-.5);fz=L.nz+Dz*(u-.5);L.st=true}
+  else{const s=(ph-b)/(1-b),e=(1-Math.cos(Math.PI*s))/2;fx=L.nx+Dx*(.5-e);fz=L.nz+Dz*(.5-e);fy=-H+lift*Math.sin(Math.PI*s);L.st=lift<1}
+  L.fx=fx;L.fy=fy;L.fz=fz;legIK(L,fx,fy,fz);
+ }
+}
+
+/* support polygon & SSM */
+function hull(p){p=p.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}for(const q of p.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+function ssm(h,c){if(h.length<3)return -999;let m=1e9;for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length],ex=b[0]-a[0],ez=b[1]-a[1];m=Math.min(m,(ex*(c[1]-a[1])-ez*(c[0]-a[0]))/Math.hypot(ex,ez))}return m}
+
+/* gait chart */
+const gc=$('#gc'),gx=gc.getContext('2d');
+function drawGait(){
+ const dpr=Math.min(2,devicePixelRatio||1),W=gc.clientWidth,Hh=gc.clientHeight;
+ if(gc.width!==Math.round(W*dpr)||gc.height!==Math.round(Hh*dpr)){gc.width=Math.round(W*dpr);gc.height=Math.round(Hh*dpr)}
+ gx.setTransform(dpr,0,0,dpr,0,0);gx.clearRect(0,0,W,Hh);
+ const G=GAITS[gaitK],lw=30,rh=Hh/6,N=120,cw=W-lw;
+ gx.font='12px "IBM Plex Sans Thai",sans-serif';gx.textBaseline='middle';
+ ['RF','RM','RR','LF','LM','LR'].forEach((n,i)=>{
+  gx.fillStyle=MUT;gx.fillText(n,0,i*rh+rh/2);
+  for(let k=0;k<N;k++){const g=k/N*2,ph=(g+G.o[n])%1;gx.fillStyle=ph<G.b?INK:YEL;gx.fillRect(lw+k*cw/N,i*rh+3,cw/N+.6,rh-6)}
+ });
+ const x=lw+(gph/2)*cw;gx.fillStyle='#ff5a67';gx.fillRect(x-1,0,2,Hh);gx.fillRect(x+cw/2-1,0,2,Hh);
+}
+
+/* ---------- render loop ---------- */
+const tmp=new THREE.Vector3();let roT=0,last=performance.now();
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!paused)step(dt);
+ // camera follow
+ const tx=pose.x,tz=pose.z,ox=tx-controls.target.x,oz=tz-controls.target.z;
+ controls.target.x+=ox*.08;controls.target.z+=oz*.08;camera.position.x+=ox*.08;camera.position.z+=oz*.08;
+ sun.position.set(pose.x+700,1600,pose.z+500);sun.target.position.set(pose.x,0,pose.z);
+ cone.position.set(pose.x,1,pose.z);cone.rotation.z=pose.th;
+ // support polygon
+ const stance=legs.filter(L=>L.st).map(L=>[L.fx,L.fz]);
+ const hl=hull(stance),cgx=-215*grams/(M0+grams),sm=ssm(hl,[cgx,0]);
+ const c=Math.cos(pose.th),s=Math.sin(pose.th);
+ hl.forEach((p,i)=>{polyPos[i*3]=pose.x+p[0]*c+p[1]*s;polyPos[i*3+1]=1.5;polyPos[i*3+2]=pose.z-p[0]*s+p[1]*c});
+ if(hl.length){polyPos[hl.length*3]=polyPos[0];polyPos[hl.length*3+1]=1.5;polyPos[hl.length*3+2]=polyPos[2]}
+ polyGeo.setDrawRange(0,hl.length?hl.length+1:0);polyGeo.attributes.position.needsUpdate=true;
+ cog.position.set(pose.x+cgx*c,1.8,pose.z-cgx*s);
+ cogMat.color.set(sm>25?'#2f9e44':sm>0?'#e9ad00':'#e0313f');
+ controls.update();renderer.render(scene,camera);
+ // detections
+ const Wd=stage.clientWidth,Hd=stage.clientHeight;let di=0;
+ for(const it of items){
+  if(it.taken||di>=dets.length)continue;
+  const l=local(it.x,it.z),d=Math.hypot(l[0],l[1]),a=Math.atan2(-l[1],l[0]);
+  if(d>1300||Math.abs(a)>55*DEG)continue;
+  if(it.t.c==='haz'&&!it.seen){it.seen=true;hazSeen++}
+  tmp.set(it.x,30,it.z).project(camera);if(tmp.z>1)continue;
+  const dv=dets[di++],sz=clamp(52000/camera.position.distanceTo(it.m.position),22,90);
+  dv.hidden=false;dv.style.left=((tmp.x+1)/2*Wd)+'px';dv.style.top=((1-tmp.y)/2*Hd)+'px';dv.style.width=sz*1.3+'px';dv.style.height=sz+'px';
+  dv.style.setProperty('--c',CAT[it.t.c].c);
+  dv.firstChild.textContent=it.t.c==='haz'?`${it.t.n} ${it.conf} · อันตราย แจ้งเตือน`:`${it.t.n} ${it.conf} · ${CAT[it.t.c].n}`;
+ }
+ for(;di<dets.length;di++)dets[di].hidden=true;
+ drawGait();
+ roT-=dt;if(roT<=0){roT=.12;readouts(sm)}
+ requestAnimationFrame(frame);
+}
+function readouts(sm){
+ const G=GAITS[gaitK],v=S/(G.b*T)*Math.abs(sV),ns=legs.filter(L=>L.st).length,RF=legs[0],mk=(M0+grams)/1000;
+ $('#rv').textContent=`${Math.round(v)} mm/s`;
+ $('#rn').textContent=`${ns} ขา`;
+ $('#rs').textContent=sm<-900?'–':`${Math.round(sm)} mm`;
+ $('#rt').textContent=`${Math.round(RF.t1/DEG)}° / ${Math.round(RF.t2/DEG)}° / ${Math.round(RF.t3/DEG)}°`;
+ $('#rq').textContent=RF.st?`${(mk*9.81/Math.max(3,ns)*RF.L/1000/.0981).toFixed(1)} kg·cm`:'ยกขา ≈ 0';
+ $('#rm').textContent=`${mk.toFixed(2)} kg`;
+ let msg;
+ if(paused)msg='หยุดชั่วคราว';
+ else if(state==='pick')msg=pk&&pk.t<1.05?`หยุดนิ่ง 6 ขา · หยิบ ${pk.it.t.n}`:`แยกลงช่อง ${pk?CAT[pk.it.t.c].n:''}`;
+ else if(state==='full')msg='ถุงเต็ม → กลับไปเทที่จุดทิ้ง (จำลอง)';
+ else if(mode==='free')msg='บังคับเอง: W/S เดิน · A/D เลี้ยว · เดินเข้าใกล้ขยะเพื่อหยิบ';
+ else msg=target?`AI เจอ ${target.t.n} → กำลังเดินเข้าไป`:'กำลังสแกนหาขยะ';
+ stEl.textContent=msg;
+ hzEl.hidden=!hazSeen;hzEl.textContent=`เจอขยะอันตราย ${hazSeen} ชิ้น: แจ้งเตือน ไม่หยิบ`;
+}
+
+/* ---------- UI ---------- */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+document.querySelectorAll('#gait button').forEach(b=>b.onclick=()=>{gaitK=b.dataset.g;document.querySelectorAll('#gait button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#padbox').hidden=mode!=='free';if(state==='seek'||state==='free')state=mode==='auto'?'seek':'free';target=null;cmdV=cmdW=0});
+const rng=(id,out,f,u)=>{const r=$(id);r.oninput=()=>{f(+r.value);$(out).textContent=(u==='s'?(+r.value).toFixed(1):r.value)+' '+(u==='s'?'s':'mm')}};
+rng('#rS','#oS',v=>S=v);rng('#rT','#oT',v=>T=v,'s');rng('#rH','#oH',v=>H=v);rng('#rL','#oL',v=>LIFT=v);
+const pb=$('#play');const setPlay=()=>pb.textContent=paused?'เล่นต่อ':'หยุดชั่วคราว';setPlay();
+pb.onclick=()=>{paused=!paused;setPlay()};
+$('#reset').onclick=()=>{items.forEach(it=>scene.remove(it.m));items=[];pose.x=pose.z=pose.th=0;sV=sW=0;state=mode==='auto'?'seek':'free';pk=null;target=null;total=0;hazSeen=0;emptyBag();setArm(0,REST[0],REST[1],1);spawn(14)};
+const keyMap={w:'w',arrowup:'w',s:'s',arrowdown:'s',a:'a',arrowleft:'a',d:'d',arrowright:'d'};
+addEventListener('keydown',e=>{const k=keyMap[e.key.toLowerCase()];if(!k||mode!=='free'||/input|textarea|select/i.test(e.target.tagName))return;keys[k]=true;if(e.key.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>{const k=keyMap[e.key.toLowerCase()];if(k)keys[k]=false});
+document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+
+step(0);requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
