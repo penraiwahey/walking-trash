@@ -1,0 +1,379 @@
+{
+ "params": {
+  "Lc": 50,
+  "Lf": 85,
+  "Lt": 135,
+  "H": 120,
+  "reach": 150,
+  "plate_t": 3,
+  "plate_gap": 40,
+  "A1": 135,
+  "A2": 125,
+  "claw": 45,
+  "turret_x": 40,
+  "bin_x0": -110,
+  "bin_x1": -260,
+  "bin_w": 150,
+  "bin_zb": -90,
+  "bin_zt": 15,
+  "payload_g": 500,
+  "stride": 80,
+  "step_h": 40
+ },
+ "mass_empty_g": 3179,
+ "mass_full_g": 3679,
+ "battery_x": 60,
+ "bin_xc": -185.0,
+ "cog": {
+  "empty": 5.1,
+  "half": -8.8,
+  "full": -20.7
+ },
+ "ssm": {
+  "empty": 63.1,
+  "full": 48.9,
+  "full_balanced": 67.7,
+  "full_bat_centre": 43.4,
+  "cog_full_bat_centre": -26.9
+ },
+ "neutral": {
+  "t2": 9.5,
+  "t3": -92.6,
+  "lever_femur": 100.0,
+  "lever_tibia": 16.2
+ },
+ "torque": [
+  {
+   "joint": "femur",
+   "state": "ว่าง",
+   "mass_kg": 3.18,
+   "tripod_mean": 10.6,
+   "tripod_worst": 15.9,
+   "ripple": 8.0,
+   "servo": "ST3215",
+   "stall": 30,
+   "ratio_worst": 1.89
+  },
+  {
+   "joint": "femur",
+   "state": "เต็ม",
+   "mass_kg": 3.68,
+   "tripod_mean": 12.3,
+   "tripod_worst": 18.4,
+   "ripple": 9.2,
+   "servo": "ST3215",
+   "stall": 30,
+   "ratio_worst": 1.63
+  },
+  {
+   "joint": "tibia",
+   "state": "ว่าง",
+   "mass_kg": 3.18,
+   "tripod_mean": 1.7,
+   "tripod_worst": 2.6,
+   "ripple": 1.3,
+   "servo": "ST3215-HS",
+   "stall": 20,
+   "ratio_worst": 7.69
+  },
+  {
+   "joint": "tibia",
+   "state": "เต็ม",
+   "mass_kg": 3.68,
+   "tripod_mean": 2.0,
+   "tripod_worst": 3.0,
+   "ripple": 1.5,
+   "servo": "ST3215-HS",
+   "stall": 20,
+   "ratio_worst": 6.67
+  }
+ ],
+ "speed_upper": {
+  "tripod": 0.51,
+  "ripple": 0.26,
+  "wave": 0.1
+ },
+ "t_swing_ms": 157,
+ "groups": {
+  "Servo ขา": 1236,
+  "แขน + มือคีบ": 312.4,
+  "ถังท้าย": 154.9,
+  "ชิ้นพิมพ์ขา": 443.4,
+  "ลำตัว": 309.6,
+  "อิเล็กทรอนิกส์": 247,
+  "น็อต / ลูกปืน": 95.7,
+  "แบตเตอรี่": 380
+ },
+ "items": [
+  {
+   "group": "Servo ขา",
+   "item": "Waveshare ST3215 30 kg·cm @12V (femur)",
+   "qty": 6,
+   "unit": 70,
+   "total": 420,
+   "x": 0,
+   "src": "ทางการ: Waveshare 0.07 kg"
+  },
+  {
+   "group": "Servo ขา",
+   "item": "Waveshare ST3215-HS 20 kg·cm @12V (coxa + tibia)",
+   "qty": 12,
+   "unit": 68,
+   "total": 816,
+   "x": 0,
+   "src": "ทางการ: Waveshare 0.068 kg"
+  },
+  {
+   "group": "แขน + มือคีบ",
+   "item": "ST3215-HS (หมุนฐาน + ไหล่ + ศอก)",
+   "qty": 3,
+   "unit": 68,
+   "total": 204,
+   "x": 49,
+   "src": "ทางการ: Waveshare 0.068 kg"
+  },
+  {
+   "group": "แขน + มือคีบ",
+   "item": "MG90S (มือคีบ/ตัก)",
+   "qty": 1,
+   "unit": 13.4,
+   "total": 13.4,
+   "x": 120,
+   "src": "ทางการ: TowerPro 13.4 g"
+  },
+  {
+   "group": "แขน + มือคีบ",
+   "item": "ชิ้นพิมพ์แขน + ป้อมหมุน",
+   "qty": 1,
+   "unit": 70.2,
+   "total": 70.2,
+   "x": 80,
+   "src": "ประมาณ: 85 cm³ PETG"
+  },
+  {
+   "group": "แขน + มือคีบ",
+   "item": "ปากคีบแบบตัก (scoop jaws)",
+   "qty": 1,
+   "unit": 24.8,
+   "total": 24.8,
+   "x": 120,
+   "src": "ประมาณ: 30 cm³ PETG"
+  },
+  {
+   "group": "ถังท้าย",
+   "item": "โครงถัง 3 ช่อง + ฝาเลือกช่อง",
+   "qty": 1,
+   "unit": 96.5,
+   "total": 96.5,
+   "x": -185,
+   "src": "ประมาณ: 95 cm³ PETG"
+  },
+  {
+   "group": "ถังท้าย",
+   "item": "ถุงซับในผ้า/ตาข่าย (ถอดได้)",
+   "qty": 1,
+   "unit": 15,
+   "total": 15,
+   "x": -185,
+   "src": "ประมาณ"
+  },
+  {
+   "group": "ถังท้าย",
+   "item": "MG90S (หมุนรางเลือกช่อง)",
+   "qty": 1,
+   "unit": 13.4,
+   "total": 13.4,
+   "x": -140,
+   "src": "ทางการ: TowerPro 13.4 g"
+  },
+  {
+   "group": "ถังท้าย",
+   "item": "Load cell 1 kg + HX711",
+   "qty": 1,
+   "unit": 30,
+   "total": 30,
+   "x": -120,
+   "src": "ประมาณ"
+  },
+  {
+   "group": "ชิ้นพิมพ์ขา",
+   "item": "Coxa bracket",
+   "qty": 6,
+   "unit": 18.2,
+   "total": 109.2,
+   "x": 0,
+   "src": "ประมาณ: 22 cm³ PETG"
+  },
+  {
+   "group": "ชิ้นพิมพ์ขา",
+   "item": "Femur (โครงคู่)",
+   "qty": 6,
+   "unit": 23.9,
+   "total": 143.4,
+   "x": 0,
+   "src": "ประมาณ: 29 cm³ PETG"
+  },
+  {
+   "group": "ชิ้นพิมพ์ขา",
+   "item": "Tibia (กลวง)",
+   "qty": 6,
+   "unit": 26.4,
+   "total": 158.4,
+   "x": 0,
+   "src": "ประมาณ: 32 cm³ PETG"
+  },
+  {
+   "group": "ชิ้นพิมพ์ขา",
+   "item": "ปลายเท้า TPU 95A",
+   "qty": 6,
+   "unit": 5.4,
+   "total": 32.4,
+   "x": 0,
+   "src": "ประมาณ: 4.5 cm³ TPU"
+  },
+  {
+   "group": "ลำตัว",
+   "item": "แผ่นบน + แผ่นล่าง 3 mm",
+   "qty": 2,
+   "unit": 104.8,
+   "total": 209.6,
+   "x": 0,
+   "src": "คำนวณ: 118 cm³/แผ่น"
+  },
+  {
+   "group": "ลำตัว",
+   "item": "เสาค้ำ + ผนังข้าง",
+   "qty": 1,
+   "unit": 35,
+   "total": 35,
+   "x": 0,
+   "src": "ประมาณ"
+  },
+  {
+   "group": "ลำตัว",
+   "item": "หัว + ฐานกล้อง",
+   "qty": 1,
+   "unit": 20,
+   "total": 20,
+   "x": 150,
+   "src": "ประมาณ"
+  },
+  {
+   "group": "ลำตัว",
+   "item": "ฝาครอบอิเล็กทรอนิกส์",
+   "qty": 1,
+   "unit": 45,
+   "total": 45,
+   "x": 0,
+   "src": "ประมาณ"
+  },
+  {
+   "group": "อิเล็กทรอนิกส์",
+   "item": "Raspberry Pi 5 (4GB)",
+   "qty": 1,
+   "unit": 50,
+   "total": 50,
+   "x": -55,
+   "src": "ร้านค้า 45–62 g"
+  },
+  {
+   "group": "อิเล็กทรอนิกส์",
+   "item": "Active Cooler ของ Pi 5",
+   "qty": 1,
+   "unit": 20,
+   "total": 20,
+   "x": -55,
+   "src": "ประมาณ"
+  },
+  {
+   "group": "อิเล็กทรอนิกส์",
+   "item": "Raspberry Pi AI Camera (IMX500) + สาย",
+   "qty": 1,
+   "unit": 23,
+   "total": 23,
+   "x": 168,
+   "src": "ทางการ: 18 g + สาย"
+  },
+  {
+   "group": "อิเล็กทรอนิกส์",
+   "item": "ESP32-S3 DevKitC",
+   "qty": 1,
+   "unit": 10,
+   "total": 10,
+   "x": -20,
+   "src": "ประมาณ"
+  },
+  {
+   "group": "อิเล็กทรอนิกส์",
+   "item": "Waveshare Bus Servo Adapter (A)",
+   "qty": 1,
+   "unit": 16,
+   "total": 16,
+   "x": -30,
+   "src": "ทางการ: 0.016 kg"
+  },
+  {
+   "group": "อิเล็กทรอนิกส์",
+   "item": "IMU BNO085",
+   "qty": 1,
+   "unit": 3,
+   "total": 3,
+   "x": 0,
+   "src": "ประมาณ"
+  },
+  {
+   "group": "อิเล็กทรอนิกส์",
+   "item": "Buck 12V→5V 5A (เลี้ยง Pi)",
+   "qty": 1,
+   "unit": 25,
+   "total": 25,
+   "x": -45,
+   "src": "ประมาณ"
+  },
+  {
+   "group": "อิเล็กทรอนิกส์",
+   "item": "XT60 + สวิตช์ + ฟิวส์ + INA226",
+   "qty": 1,
+   "unit": 30,
+   "total": 30,
+   "x": -60,
+   "src": "ประมาณ"
+  },
+  {
+   "group": "อิเล็กทรอนิกส์",
+   "item": "สายไฟ (bus servo daisy-chain)",
+   "qty": 1,
+   "unit": 70,
+   "total": 70,
+   "x": 0,
+   "src": "ประมาณ"
+  },
+  {
+   "group": "น็อต / ลูกปืน",
+   "item": "ลูกปืน 623zz",
+   "qty": 21,
+   "unit": 1.7,
+   "total": 35.7,
+   "x": 0,
+   "src": "ประมาณ"
+  },
+  {
+   "group": "น็อต / ลูกปืน",
+   "item": "สกรู M2/M3 + heat-set insert",
+   "qty": 1,
+   "unit": 60,
+   "total": 60,
+   "x": 0,
+   "src": "ประมาณ"
+  },
+  {
+   "group": "แบตเตอรี่",
+   "item": "LiPo 3S 5000 mAh (11.1 V)",
+   "qty": 1,
+   "unit": 380,
+   "total": 380,
+   "x": 60,
+   "src": "ร้านค้า 332–464 g"
+  }
+ ]
+}

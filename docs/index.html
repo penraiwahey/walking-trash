@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="ขยะเดินได้: หุ่นยนต์แมงมุมหกขาเก็บและแยกขยะด้วย AI พร้อมโมเดลจำลอง 3D">
+<meta name="description" content="ขยะเดินได้: หุ่นยนต์ 6 ขาเดินเร็วด้วย CPG + DRL ตรวจจับขยะด้วย AI Vision คีบ/ตักลงถังท้าย และปรับสมดุลเองเมื่อหนักขึ้น พร้อมโมเดล 3D แบบร่าง และงบน้ำหนัก">
 <title>ขยะเดินได้</title>
 <meta name="claude:search" content="หน้าสรุปโปรเจกต์หุ่นยนต์แมงมุมหกขาเก็บขยะ พร้อมโมเดล 3D ที่เดินเองได้ ใช้ AI จำลองการตรวจจับและแยกขยะลงถุงที่ก้น ปรับ gait ความยาวก้าว และความสูงลำตัวได้ มีตารางคำนวณแรงบิด เสถียรภาพ ความเร็ว พลังงาน และรายการชิ้นส่วนแบบ hexapod robot simulator">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -106,6 +106,19 @@ li{margin:.25em 0}
 .src{columns:2;column-gap:32px;font-size:14px;color:var(--mut)}
 .src a{overflow-wrap:anywhere}
 .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;background:var(--panel);color:var(--mut);margin-left:6px;vertical-align:2px}
+.mb{display:flex;flex-direction:column;gap:9px}
+.mb .r{display:grid;grid-template-columns:120px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:15px}
+.mb .tr{height:20px;background:var(--bg);border-radius:4px;overflow:hidden}
+.mb .tr i{display:block;height:100%;background:#6b8f7c}
+.mb .r:first-child .tr i{background:var(--band)}
+.mb .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gal figure{flex:0 0 min(86%,760px);margin:0;scroll-snap-align:start}
+.gal img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.gal figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.btn2{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+.btn2:hover{border-color:var(--mut)}
+code{font-size:.92em;background:var(--panel);padding:1px 5px;border-radius:4px}
 @media(max-width:980px){.sim{grid-template-columns:minmax(0,1fr)}.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.panel>.wide{grid-column:1/-1}}
 @media(max-width:860px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:24px}.flow::before{display:none}.src{columns:1}}
 @media(max-width:600px){.panel{display:flex}.stage{height:min(62svh,460px)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.tq .r,.axis{grid-template-columns:96px minmax(0,1fr) 54px;font-size:14px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);flex:none}}
@@ -119,7 +132,7 @@ li{margin:.25em 0}
  <div class="top">
   <div>
    <h1>ขยะเดินได้</h1>
-   <p class="lead">หุ่นยนต์แมงมุมหกขาที่ <b>เดินเข้าไปในที่ที่รถเข็นหรือหุ่นล้อเข้าไม่ถึง</b> ใช้ AI มองหาขยะและแยกประเภท แล้วใช้แขนหยิบลง <b>ถุงขยะที่ก้น</b> ซึ่งแบ่งเป็นช่องตามสีถังขยะ</p>
+   <p class="lead">หุ่นยนต์ 6 ขาอัตโนมัติที่ <b>วิ่งสำรวจได้เร็วและนุ่มนวลด้วย CPG + DRL</b> ตรวจจับขยะด้วย AI Vision แล้วคีบหรือตักขยะลง <b>ถังท้าย</b> ที่แบ่งช่องตามสีถังขยะ และ <b>ปรับสมดุลการเดินเองเมื่อขยะหนักขึ้น</b></p>
   </div>
   <div class="chips" aria-label="ประเภทขยะ">
    <span class="chip" style="--c:var(--rec)"><i></i>รีไซเคิล</span>
@@ -131,7 +144,7 @@ li{margin:.25em 0}
 
  <div class="sim">
   <div class="stage" id="stage">
-   <div class="hud"><span id="st">กำลังโหลดโมเดล 3D…</span><span id="hz" class="alert" hidden></span></div>
+   <div class="hud"><span id="st">กำลังโหลดโมเดล 3D…</span><span id="hz" class="alert" hidden></span><span id="bl" hidden></span></div>
    <div class="hint">ลากเพื่อหมุนกล้อง · เลื่อนเพื่อซูม</div>
   </div>
 
@@ -151,7 +164,14 @@ li{margin:.25em 0}
     </div>
    </div>
    <div>
-    <div class="lab">รูปแบบการเดิน (gait)</div>
+    <div class="lab">ปรับสมดุลอัตโนมัติ (จำลองนโยบาย DRL)</div>
+    <div class="seg two" id="bal">
+     <button aria-pressed="true" data-b="1">เปิด</button>
+     <button aria-pressed="false" data-b="0">ปิด</button>
+    </div>
+   </div>
+   <div>
+    <div class="lab">รูปแบบการเดิน (gait ของ CPG)</div>
     <div class="seg" id="gait">
      <button aria-pressed="true" data-g="tripod">Tripod</button>
      <button aria-pressed="false" data-g="ripple">Ripple</button>
@@ -159,20 +179,20 @@ li{margin:.25em 0}
     </div>
    </div>
    <div class="wide">
-    <div class="lab">แผนภาพจังหวะขา <span>ขาว = แตะพื้น · เหลือง = ยกขา</span></div>
+    <div class="lab">เฟสของ CPG 6 ขา <span>ขาว = แตะพื้น · เหลือง = ยกขา</span></div>
     <canvas id="gc" aria-label="แผนภาพจังหวะขาทั้ง 6 ขา"></canvas>
    </div>
    <div>
-    <label class="lab" for="rS">ความยาวก้าว S <output id="oS">60 mm</output></label>
-    <input type="range" id="rS" min="20" max="90" step="5" value="60">
+    <label class="lab" for="rS">ความยาวก้าว S <output id="oS">80 mm</output></label>
+    <input type="range" id="rS" min="20" max="100" step="5" value="80">
     <label class="lab" for="rT">เวลา 1 รอบก้าว T <output id="oT">1.0 s</output></label>
     <input type="range" id="rT" min="0.5" max="2" step="0.1" value="1">
    </div>
    <div>
-    <label class="lab" for="rH">ความสูงลำตัว <output id="oH">100 mm</output></label>
-    <input type="range" id="rH" min="80" max="130" step="5" value="100">
-    <label class="lab" for="rL">ยกขาสูง <output id="oL">35 mm</output></label>
-    <input type="range" id="rL" min="15" max="60" step="5" value="35">
+    <label class="lab" for="rH">ความสูงลำตัว <output id="oH">120 mm</output></label>
+    <input type="range" id="rH" min="90" max="150" step="5" value="120">
+    <label class="lab" for="rL">ยกขาสูง <output id="oL">40 mm</output></label>
+    <input type="range" id="rL" min="15" max="60" step="5" value="40">
    </div>
    <div class="ro wide">
     <div><small>ความเร็ว v = S/(β·T)</small><b id="rv">–</b></div>
@@ -183,7 +203,7 @@ li{margin:.25em 0}
     <div><small>น้ำหนักรวม</small><b id="rm">–</b></div>
    </div>
    <div class="wide">
-    <div class="lab">ถุงขยะที่ก้น <span id="tot">เก็บไปแล้ว 0 ชิ้น</span></div>
+    <div class="lab">ถังท้าย (load cell) <span id="tot">เก็บไปแล้ว 0 ชิ้น</span></div>
     <div class="bins">
      <div class="bin" style="--c:var(--rec)">รีไซเคิล<br><b id="b-rec">0</b><div class="bar"><i id="g-rec"></i></div></div>
      <div class="bin" style="--c:var(--gen)">ทั่วไป<br><b id="b-gen">0</b><div class="bar"><i id="g-gen"></i></div></div>
@@ -196,152 +216,135 @@ li{margin:.25em 0}
    </div>
   </aside>
  </div>
- <p class="spec">โมเดลจำลองมีขา coxa 50 / femur 90 / tibia 140 mm และตัวหนัก 2.5 kg (ไม่รวมขยะ) · ใช้ IK และ gait ตามสูตรในหน้านี้ · การตรวจจับของ AI ในการจำลองเป็นค่าสมมติ</p>
+ <p class="spec">ขนาดตามแบบร่าง: coxa 50 / femur 85 / tibia 135 mm · สะโพกสูง 120 mm · ตัวหนัก 3.18 kg · ถังท้ายอยู่ที่ x = −185 mm · การตรวจจับของ AI และการปรับสมดุลในโมเดลเป็นการจำลองแบบง่าย ไม่ใช่นโยบาย DRL จริง</p>
 </div>
 </header>
 
 <section class="band">
 <div class="wrap">
- <h2>ทำงานยังไง: จากกล้องถึงถุงขยะ</h2>
- <p class="mut" style="max-width:70ch">ใช้ AI เฉพาะงาน "มองแล้วตัดสินใจ" ส่วนการเดินใช้คณิตศาสตร์ (IK + gait) ทั้งหมด ไม่ต้องใช้ AI ทำให้ประหยัดทั้งไฟและพลังประมวลผล</p>
- <div class="flow">
-  <div class="st"><div class="dot">1</div><h3>มองหา</h3><p>กล้องหน้าหัวสแกนพื้นที่ระยะประมาณ 1.3 m มุมกว้างประมาณ 110°</p></div>
-  <div class="st"><div class="dot">2</div><h3>AI จำแนก</h3><p>โมเดล YOLO ขนาดเล็กแยก 4 ประเภท: รีไซเคิล, ทั่วไป, อินทรีย์, อันตราย</p></div>
-  <div class="st"><div class="dot">3</div><h3>ตัดสินใจ</h3><p>ถ้ามั่นใจ ≥ 0.6 ให้หยิบ ถ้าเป็นของอันตรายให้แจ้งเตือนและเดินเลี่ยง</p></div>
-  <div class="st"><div class="dot">4</div><h3>เดินเข้าหา</h3><p>คุมเลี้ยวด้วยมุมไปยังเป้าหมาย แล้วหยุดเมื่อขยะอยู่ในระยะแขน (ประมาณ 200 mm)</p></div>
-  <div class="st"><div class="dot">5</div><h3>หยิบ</h3><p>แขน 2 ข้อต่อบนป้อมหมุน คำนวณมุมด้วย IK แบบเดียวกับขา</p></div>
-  <div class="st"><div class="dot">6</div><h3>แยกลงช่อง</h3><p>ถุงที่ก้นแบ่ง 3 ช่องตามสี ถ้าถุงเต็มจะกลับไปเทที่จุดทิ้ง</p></div>
+ <h2>เร็ว นุ่ม แม่น และไม่ล้มเมื่อถังหนักขึ้น</h2>
+ <div class="grid3">
+  <div class="card"><h3>CPG + DRL: เร็วและนุ่ม</h3><p>ใช้ CPG (Hopf oscillator ขาละ 1 ตัว) สร้างจังหวะขาเป็นวงรีที่ต่อเนื่อง ไม่กระตุก ส่วนนโยบาย DRL จะปรับความถี่ แอมพลิจูด และท่าลำตัว 50 ครั้งต่อวินาที ถ้า DRL ผิดพลาด หุ่นยังเดินต่อด้วย CPG ค่าเริ่มต้นได้</p></div>
+  <div class="card"><h3>AI Vision: แม่นยำ</h3><p>Raspberry Pi AI Camera ตรวจจับขยะในตัวกล้องเองโดยไม่กิน CPU ของ Pi หุ่นจะหยุดยืนครบ 6 ขาเพื่อยืนยันผล (ความมั่นใจ ≥ 0.6) ก่อนใช้แขน 3 ข้อคีบหรือตักขยะ</p></div>
+  <div class="card"><h3>ปรับสมดุลเอง</h3><p>Load cell ชั่งน้ำหนักขยะในถัง แล้ว DRL จะเลื่อนลำตัวไปข้างหน้าและเปลี่ยนท่าเดินจาก tripod เป็น ripple เมื่อหนักขึ้น ลองดูได้ในโมเดลด้านบน (เปิด "ปรับสมดุลอัตโนมัติ" ไว้ แล้วดูค่า SSM)</p></div>
  </div>
-
- <div class="grid2" style="margin-top:36px">
-  <div>
-   <h3>ใช้ AI ให้คุ้ม</h3>
-   <ul>
-    <li><b>ประมวลผลบนตัวหุ่น (edge)</b> ด้วย Raspberry Pi 5 + Camera Module 3 หรือ Raspberry Pi AI Camera ที่ประมวลผลในตัวกล้อง จึงไม่ต้องพึ่งอินเทอร์เน็ต</li>
-    <li><b>ใช้โมเดลเล็ก</b> (YOLO รุ่น nano) แล้วเทรนต่อด้วยชุดข้อมูล TACO (ภาพขยะในสภาพจริง ราว 1,500 ภาพ 60 หมวด) ร่วมกับภาพขยะที่ถ่ายเองในพื้นที่จริง และยุบคลาสเหลือ 4 ประเภทตามสีถัง</li>
-    <li><b>ใช้ AI เป็นช่วง</b>: ตอนเดินตรวจที่ประมาณ 5 fps แล้วหยุดยืนยันอีกครั้งก่อนหยิบ ช่วยลดไฟและลดการหยิบผิด</li>
-    <li><b>เก็บข้อมูลกลับมาใช้</b>: บันทึกภาพที่ AI ไม่มั่นใจไว้ แล้วนำไปเทรนรอบถัดไป ยิ่งใช้งานยิ่งแม่นขึ้น</li>
-   </ul>
-  </div>
-  <div>
-   <h3>ทำไมต้องเป็นแมงมุม ไม่ใช้ล้อ</h3>
-   <ul>
-    <li>ข้ามขอบทางเท้า หญ้า กรวด และพื้นต่างระดับได้ เพราะขาแต่ละข้างเลือกจุดวางเท้าเองได้</li>
-    <li>ตอนหยิบของ ขาทั้ง 6 แตะพื้นพร้อมกัน ตัวจึงนิ่งเหมือนมีขาตั้ง</li>
-    <li>แมงมุมจริงเดินแบบ "alternating tetrapod" คือขยับขาทีละกลุ่ม กลุ่มละ 4 ขา (Barth 2021) หุ่นหกขาใช้หลักเดียวกันในรูปแบบ tripod</li>
-    <li>ขาแมงมุมมี 7 ปล้อง เราย่อเหลือ 3 ข้อต่อ (coxa / femur / tibia) คือ 18 servo</li>
-   </ul>
-  </div>
+ <div class="flow">
+  <div class="st"><div class="dot">1</div><h3>สำรวจ</h3><p>CPG เดิน tripod เร็ว กล้องสแกนไปข้างหน้า</p></div>
+  <div class="st"><div class="dot">2</div><h3>AI Vision</h3><p>แยก 4 คลาสตามสีถัง แล้วหาตำแหน่งบนพื้น</p></div>
+  <div class="st"><div class="dot">3</div><h3>เข้าใกล้</h3><p>DRL ลดความเร็ว แล้วหยุดในระยะแขน 205 mm</p></div>
+  <div class="st"><div class="dot">4</div><h3>คีบ / ตัก</h3><p>แขน 3 ข้อใช้ IK ส่วนปากคีบแบบช้อนตักเศษเล็กได้</p></div>
+  <div class="st"><div class="dot">5</div><h3>แยก + ชั่ง</h3><p>รางหมุนเลือกช่อง แล้ว load cell อัปเดตน้ำหนัก</p></div>
+  <div class="st"><div class="dot">6</div><h3>ปรับตัว</h3><p>เลื่อนลำตัวและเปลี่ยน gait ตามน้ำหนัก ถ้าถังเต็มจะกลับฐาน</p></div>
  </div>
 </div>
 </section>
 
 <section class="band" style="background:var(--panel)">
 <div class="wrap">
- <h2>ถุงขยะเต็ม 0.5 kg ทำให้ต้นขาต้องออกแรงเพิ่ม 20%</h2>
- <p class="mut" style="max-width:72ch">ต้นขา (femur) รับภาระมากที่สุดเสมอ คิดกรณีขาข้างเดียวรับน้ำหนักครึ่งตัว (mg/2) ตอนสลับกลุ่มขา คูณ 1.5 เผื่อแรงกระแทก แล้วเลือก servo ที่ stall ≥ 2 เท่าของค่าที่ได้ เพื่อให้ servo ไม่ร้อนและเฟืองไม่พัง</p>
+ <h2>น้ำหนักรวม 3.18 kg (ถังเต็ม 3.68 kg) · servo คิดเป็น 46%</h2>
+ <p class="mut" style="max-width:76ch">น้ำหนักของ servo มาจากผู้ผลิต ชิ้นพิมพ์คิดจากปริมาตร × 1.27 g/cm³ (PETG) × สัดส่วนเนื้อ ส่วนที่เหลือเป็นค่าประมาณ รายการเต็มอยู่ในแผ่นที่ 4 และ <code>design/mass_budget.csv</code></p>
  <div class="grid2">
-  <div>
-   <div class="tq" id="tq"></div>
-   <div class="axis"><span></span><div id="ax"></div><span></span></div>
-   <div class="legend"><span><i style="background:var(--rec)"></i>ขั้นต่ำที่ยังเดินได้ (mg/2): 15 → 18 kg·cm</span><span><i style="background:var(--haz)"></i>แนะนำ (×1.5 ×2): 45 → 54 kg·cm</span></div>
-  </div>
+  <div class="mb" id="mb"></div>
   <div class="grid2" style="gap:16px">
-   <div class="card"><div class="mut">แรงบิดต้นขา mg/3</div><div class="big">10 → 12 <small>kg·cm</small></div><p class="mut" style="margin:6px 0 0">ตัวเปล่า 2.5 kg → ถุงเต็ม 3.0 kg</p></div>
-   <div class="card"><div class="mut">CoG เลื่อนไปข้างหลัง</div><div class="big">36 <small>mm</small></div><p class="mut" style="margin:6px 0 0">ขยะ 0.5 kg อยู่หลังศูนย์กลาง 215 mm ระยะเสถียรจึงลดลงสูงสุดเท่านี้</p></div>
-   <div class="card"><div class="mut">ความเร็ว (S = 60 mm, T = 1 s)</div><div class="big">120 <small>mm/s</small></div><p class="mut" style="margin:6px 0 0">Tripod 120 · Ripple 90 · Wave 72 mm/s</p></div>
-   <div class="card"><div class="mut">เวลาเดินต่อแบต <span class="tag">ประมาณ</span></div><div class="big">12–24 <small>นาที</small></div><p class="mut" style="margin:6px 0 0">ใช้ไฟประมาณ 125 W · แบต 2S 5000 mAh ได้ 12 นาที, 10000 mAh ได้ 24 นาที</p></div>
+   <div class="card"><div class="mut">CoG แกน x (+ = ไปทางหัว)</div><div class="big">+5 → −21 <small>mm</small></div><p class="mut" style="margin:6px 0 0">ถังว่าง → ถังเต็ม · แบตวางหน้าสุดที่ x = +60 เพื่อถ่วง</p></div>
+   <div class="card"><div class="mut">SSM tripod (ก้าว 80 mm)</div><div class="big">63 → 49 <small>mm</small></div><p class="mut" style="margin:6px 0 0">พอเปิดปรับสมดุล (เลื่อนลำตัว 21 mm) จะกลับเป็น 68 mm</p></div>
+   <div class="card"><div class="mut">femur แย่สุด (mg/2)</div><div class="big">15.9 → 18.4 <small>kg·cm</small></div><p class="mut" style="margin:6px 0 0">ST3215 30 kg·cm เผื่อ ×1.9 → ×1.6 · ถ้าใช้ ripple เหลือ 9.2</p></div>
+   <div class="card"><div class="mut">ความเร็วสูงสุดทางทฤษฎี</div><div class="big">0.51 <small>m/s</small></div><p class="mut" style="margin:6px 0 0">tripod ก้าว 80 mm · ของจริงน่าจะได้ 0.2–0.3 m/s</p></div>
   </div>
  </div>
- <div class="grid3" style="margin-top:28px">
-  <div><h3>แก้ปัญหา CoG</h3><p>ย้ายแบต (ประมาณ 300 g) ไปไว้ด้านหน้า 120 mm จะลดการเลื่อนของ CoG จาก 36 เหลือประมาณ 24 mm หรือออกแบบให้ถุงห้อยใต้ลำตัวแทนที่จะยื่นไปข้างหลัง ในการจำลองด้านบน วงกลมบนพื้นคือ CoG และเส้นคือขอบสามเหลี่ยมรองรับ ลองดูว่า SSM ลดลงเมื่อถุงเริ่มเต็ม</p></div>
-  <div><h3>ช่อง servo ไม่พอ</h3><p>ขาใช้ 18 ช่อง และแขน + ตัวแยกช่องใช้อีก 5 รวมเป็น <b>23 ช่อง</b> Servo 2040 มีแค่ 18 ช่อง จึงต้องใช้ <b>PCA9685 × 2 (32 ช่อง)</b> หรือ Pololu Maestro 24</p></div>
-  <div><h3>ไฟต้องแยกวงจร</h3><p>servo ทั้งหมดดึงกระแสเฉลี่ยประมาณ 14 A และถ้า stall พร้อมกันจะพุ่งได้ถึงประมาณ 40 A ให้แยกไฟ Raspberry Pi (buck 5V 5A) ออกจากไฟ servo และใส่ตัวเก็บประจุ 1000–2200 µF ที่รางไฟ (ZeroBug เคยเจอปัญหา Pi รีบูตเพราะแรงดันตก)</p></div>
- </div>
+ <h3 style="margin-top:30px">แรงบิดต้นขาเทียบกับ servo (kg·cm)</h3>
+ <div class="tq" id="tq"></div>
+ <div class="axis"><span></span><div id="ax"></div><span></span></div>
+ <div class="legend"><span><i style="background:var(--rec)"></i>ripple ถังเต็ม (mg/4): 9.2</span><span><i style="background:var(--haz)"></i>tripod แย่สุด (mg/2): ถังว่าง 15.9, ถังเต็ม 18.4</span></div>
 </div>
 </section>
 
 <section class="band">
 <div class="wrap">
- <h2>ชิ้นส่วนที่แนะนำสำหรับขยะเดินได้</h2>
- <div class="scroll"><table class="stack">
-  <thead><tr><th>ส่วน</th><th>ที่แนะนำ</th><th>จำนวน</th><th>เหตุผล / อ้างอิงงานจริง</th></tr></thead>
-  <tbody>
-   <tr><td data-l="ส่วน">ข้อต่อต้นขา + หน้าแข้ง</td><td data-l="แนะนำ">DSServo DS3235 (หรือรุ่น PRO)</td><td data-l="จำนวน" class="n">12</td><td data-l="เหตุผล">30–41 kg·cm ที่ 7.4 V และกันน้ำ IP67 MakeYourPet ใช้รุ่นนี้</td></tr>
-   <tr><td data-l="ส่วน">ข้อต่อสะโพก (coxa)</td><td data-l="แนะนำ">DSServo DS3225</td><td data-l="จำนวน" class="n">6</td><td data-l="เหตุผล">เร็ว 0.09 s/60° ทำให้ก้าวเร็วขึ้นประมาณ 44% (จากวิดีโอ)</td></tr>
-   <tr><td data-l="ส่วน">แขนหยิบ</td><td data-l="แนะนำ">DS3225 สำหรับฐานหมุน/ไหล่/ศอก, MG90S สำหรับมือจับ</td><td data-l="จำนวน" class="n">3 + 1</td><td data-l="เหตุผล">แนวเดียวกับ SpiderPi Pro ที่มีแขน 5DOF ยกของได้ >300 g</td></tr>
-   <tr><td data-l="ส่วน">ตัวเลือกช่องถุง</td><td data-l="แนะนำ">MG90S + ฝาเปิดปิดแบบหมุน</td><td data-l="จำนวน" class="n">1</td><td data-l="เหตุผล">หมุนรางให้ขยะลงช่องรีไซเคิล / ทั่วไป / อินทรีย์</td></tr>
-   <tr><td data-l="ส่วน">ตัวขับ servo</td><td data-l="แนะนำ">PCA9685 (I²C 16 ช่อง)</td><td data-l="จำนวน" class="n">2</td><td data-l="เหตุผล">ได้ 32 ช่อง พอสำหรับ 23 servo</td></tr>
-   <tr><td data-l="ส่วน">สมองเดิน (real-time)</td><td data-l="แนะนำ">ESP32-S3</td><td data-l="จำนวน" class="n">1</td><td data-l="เหตุผล">คำนวณ IK + gait ที่ 50 Hz (HexArth ใช้ ESP32 แบบเดียวกัน)</td></tr>
-   <tr><td data-l="ส่วน">สมอง AI</td><td data-l="แนะนำ">Raspberry Pi 5 + Camera Module 3 / AI Camera</td><td data-l="จำนวน" class="n">1</td><td data-l="เหตุผล">แยกงานระดับสูงออกจากงาน real-time แบบ ZeroBug (Pi + STM32)</td></tr>
-   <tr><td data-l="ส่วน">เซนเซอร์</td><td data-l="แนะนำ">IMU (MPU6050 / BNO085) + microswitch ที่ปลายเท้า</td><td data-l="จำนวน" class="n">1 + 6</td><td data-l="เหตุผล">รู้ว่าเท้าแตะพื้นแล้วหรือยัง (MakeYourPet ใช้ microswitch 6 ตัว)</td></tr>
-   <tr><td data-l="ส่วน">แบตเตอรี่</td><td data-l="แนะนำ">LiPo 2S 5000–10000 mAh</td><td data-l="จำนวน" class="n">1</td><td data-l="เหตุผล">ต่อ servo HV ตรงได้ และใช้ buck 5 V 5 A เลี้ยง Pi แยก</td></tr>
-   <tr><td data-l="ส่วน">โครงและขา</td><td data-l="แนะนำ">PETG (ขาใช้ PA-CF ได้) + ลูกปืน 623zz + horn อะลูมิเนียม</td><td data-l="จำนวน" class="n">18 ลูกปืน</td><td data-l="เหตุผล">PLA อ่อนตัวที่ประมาณ 55–60 °C ส่วน PAHT-CF รับแรงดึงได้ 92 MPa</td></tr>
-   <tr><td data-l="ส่วน">ปลายเท้า</td><td data-l="แนะนำ">TPU 95A</td><td data-l="จำนวน" class="n">6</td><td data-l="เหตุผล">กันลื่นและซับแรงกระแทก</td></tr>
-  </tbody>
- </table></div>
-
- <h3 style="margin-top:36px">งานจริงที่ใช้อ้างอิง</h3>
- <div class="scroll"><table class="stack">
-  <thead><tr><th>โปรเจกต์</th><th>Servo</th><th>สมอง</th><th>จุดเด่น</th></tr></thead>
-  <tbody>
-   <tr><td data-l="โปรเจกต์">MakeYourPet (วิดีโอในโฟลเดอร์)</td><td data-l="Servo">DS3235 + DS3225 ×18</td><td data-l="สมอง">Servo 2040 + มือถือ Android</td><td data-l="จุดเด่น">เดินเร็ว มีโหมดเดินหลายแบบ</td></tr>
-   <tr><td data-l="โปรเจกต์">Hiwonder SpiderPi Pro</td><td data-l="Servo">bus servo 20 kg ×18 + แขน 5DOF</td><td data-l="สมอง">Raspberry Pi 4B/5</td><td data-l="จุดเด่น">มีกล้อง AI + แขนหยิบ ใกล้กับคอนเซปต์นี้ที่สุด</td></tr>
-   <tr><td data-l="โปรเจกต์">Waveshare HexArth</td><td data-l="Servo">bus servo 30 kg·cm ×18</td><td data-l="สมอง">ESP32 (+ Pi)</td><td data-l="จุดเด่น">หนัก 2.1 kg รับของได้ 1 kg ราคา $439.99</td></tr>
-   <tr><td data-l="โปรเจกต์">Lynxmotion Phoenix</td><td data-l="Servo">Hitec HS-645MG ×18</td><td data-l="สมอง">BotBoarduino + SSC-32U</td><td data-l="จุดเด่น">1.64 kg เดินได้ 0.25 m/s</td></tr>
-   <tr><td data-l="โปรเจกต์">ZeroBug</td><td data-l="Servo">EMAX ES08A ×18</td><td data-l="สมอง">Pi Zero + STM32</td><td data-l="จุดเด่น">ขนาดเล็ก แต่เจอปัญหาไฟตกจน Pi รีบูต</td></tr>
-   <tr><td data-l="โปรเจกต์">Instructables 3D Printed Hexapod</td><td data-l="Servo">MG996R ×18</td><td data-l="สมอง">Arduino Mega</td><td data-l="จุดเด่น">พิมพ์ PLA ทั้งตัว งบต่ำ</td></tr>
-  </tbody>
- </table></div>
+ <h2>แบบร่าง 5 แผ่น (A3) สำหรับให้ทีมออกแบบต่อ</h2>
+ <p class="mut" style="max-width:76ch">ทุกแผ่นสร้างจากสคริปต์ <code>design/build_design.py</code> แก้ความยาวขา ขนาดถัง หรือน้ำหนักชิ้นส่วนแล้วรันใหม่ แบบและตัวเลขทั้งหมดจะอัปเดตตาม · <a href="design/Walking_Trash_Design_A3.pdf">ดาวน์โหลด PDF ขนาด A3 สำหรับพิมพ์</a></p>
+ <div class="gal" id="gal">
+  <figure><a href="design/sheet-1.svg"><img src="design/sheet-1.svg" alt="แผ่นที่ 1 ภาพรวมตัวหุ่น มุมบน ข้าง หน้า" loading="lazy"></a><figcaption>1 · ภาพรวม (มุมบน / ข้าง / หน้า)</figcaption></figure>
+  <figure><a href="design/sheet-2.svg"><img src="design/sheet-2.svg" alt="แผ่นที่ 2 รายละเอียดขาและ workspace" loading="lazy"></a><figcaption>2 · รายละเอียดขา + workspace</figcaption></figure>
+  <figure><a href="design/sheet-3.svg"><img src="design/sheet-3.svg" alt="แผ่นที่ 3 แขนคีบ ปากตัก และถังท้าย" loading="lazy"></a><figcaption>3 · แขนคีบ/ตัก + ถังท้าย</figcaption></figure>
+  <figure><a href="design/sheet-4.svg"><img src="design/sheet-4.svg" alt="แผ่นที่ 4 งบน้ำหนัก CoG แรงบิด" loading="lazy"></a><figcaption>4 · งบน้ำหนัก + CoG + แรงบิด</figcaption></figure>
+  <figure><a href="design/sheet-5.svg"><img src="design/sheet-5.svg" alt="แผ่นที่ 5 ระบบควบคุม CPG DRL" loading="lazy"></a><figcaption>5 · ระบบควบคุม CPG + DRL</figcaption></figure>
+ </div>
+ <div class="row" style="margin-top:10px"><button class="btn2" id="gprev">◀ ก่อนหน้า</button><button class="btn2" id="gnext">ถัดไป ▶</button></div>
 </div>
 </section>
 
 <section class="band" style="background:var(--panel)">
-<div class="wrap grid2">
- <div>
-  <h2>สูตร IK ที่ใช้ในการจำลอง</h2>
-  <p>สูตรนี้แก้จาก Hexapod.txt ที่ยังขาด θ2 และใช้ θ3 เป็นมุมภายในของเข่า ผมทดสอบด้วยการคำนวณไปแล้วย้อนกลับ (IK→FK) ได้ตำแหน่งตรงเป้าทุกจุด</p>
-  <ul>
-   <li>เฟรมของขา: จุดกำเนิดอยู่ที่แกน coxa, x ชี้ออกนอกตัว, z ชี้ขึ้น</li>
-   <li>ก่อนเข้า IK ต้องแปลงพิกัดจากเฟรมลำตัวเป็นเฟรมขาด้วยมุมติดตั้งของขาแต่ละข้าง</li>
-   <li>ต้อง clamp ระยะ D ไว้เสมอ ไม่อย่างนั้น acos จะคืนค่า NaN</li>
-   <li>ความเร็ว v = S / (β·T) โดย β = 1/2, 2/3 และ 5/6 สำหรับ tripod, ripple และ wave</li>
-  </ul>
- </div>
-<pre>θ1 = atan2(y, x)
-L  = √(x² + y²) − Lc
-D  = √(L² + z²)        ; |Lf−Lt| ≤ D ≤ Lf+Lt
-θ2 = atan2(z, L)
-   + acos((Lf² + D² − Lt²) / (2·Lf·D))
-γ  = acos((Lf² + Lt² − D²) / (2·Lf·Lt))
-θ3 = γ − 180°
-
-ตรวจด้วย FK:
-r = Lc + Lf·cos θ2 + Lt·cos(θ2+θ3)
-z = Lf·sin θ2 + Lt·sin(θ2+θ3)</pre>
+<div class="wrap">
+ <h2>ของที่ต้องใช้ (อิงจากงานจริง)</h2>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>ส่วน</th><th>รุ่น</th><th>จำนวน</th><th>น้ำหนักรวม</th><th>ทำไม / ใครใช้จริง</th></tr></thead>
+  <tbody>
+   <tr><td data-l="ส่วน">ข้อต่อต้นขา</td><td data-l="รุ่น">Waveshare ST3215 (12 V)</td><td data-l="จำนวน" class="n">6</td><td data-l="น้ำหนัก" class="n">420 g</td><td data-l="ทำไม">30 kg·cm รับภาระมากสุด เป็น bus servo มี encoder · ตระกูลเดียวกับ Feetech STS3215 ที่แขน SO-100 ใช้</td></tr>
+   <tr><td data-l="ส่วน">สะโพก + หน้าแข้ง</td><td data-l="รุ่น">Waveshare ST3215-HS (12 V)</td><td data-l="จำนวน" class="n">12</td><td data-l="น้ำหนัก" class="n">816 g</td><td data-l="ทำไม">0.094 s/60° (106 rpm) เร็วกว่ารุ่นปกติ 2.4 เท่า ช่วยให้ก้าวเร็ว · แนวเดียวกับ MakeYourPet ที่เปลี่ยน coxa เป็นตัวเร็ว</td></tr>
+   <tr><td data-l="ส่วน">แขน 3 ข้อ</td><td data-l="รุ่น">ST3215-HS</td><td data-l="จำนวน" class="n">3</td><td data-l="น้ำหนัก" class="n">204 g</td><td data-l="ทำไม">แรงบิดไหล่ตอนถือขยะ 150 g ประมาณ 6.6 kg·cm จึงเผื่อได้ 3 เท่า · แนวเดียวกับ SpiderPi Pro ที่มีแขนบนตัว</td></tr>
+   <tr><td data-l="ส่วน">มือคีบ + รางเลือกช่อง</td><td data-l="รุ่น">TowerPro MG90S</td><td data-l="จำนวน" class="n">2</td><td data-l="น้ำหนัก" class="n">27 g</td><td data-l="ทำไม">เบา ขับด้วย PWM จาก ESP32 ได้ตรง</td></tr>
+   <tr><td data-l="ส่วน">ตัวขับ bus servo</td><td data-l="รุ่น">Waveshare Bus Servo Adapter (A)</td><td data-l="จำนวน" class="n">1</td><td data-l="น้ำหนัก" class="n">16 g</td><td data-l="ทำไม">ต่อ servo แบบ daisy-chain ได้ 21 ตัว ใช้สายน้อย</td></tr>
+   <tr><td data-l="ส่วน">สมอง real-time</td><td data-l="รุ่น">ESP32-S3</td><td data-l="จำนวน" class="n">1</td><td data-l="น้ำหนัก" class="n">10 g</td><td data-l="ทำไม">CPG + IK 200 Hz · HexArth ใช้ ESP32 ทำ IK + gait แบบเดียวกัน</td></tr>
+   <tr><td data-l="ส่วน">สมองใหญ่</td><td data-l="รุ่น">Raspberry Pi 5 + Active Cooler</td><td data-l="จำนวน" class="n">1</td><td data-l="น้ำหนัก" class="n">≈ 70 g</td><td data-l="ทำไม">รัน DRL (ONNX) 50 Hz + วางแผน · ZeroBug ก็แยก Pi ออกจากตัวคุม real-time</td></tr>
+   <tr><td data-l="ส่วน">กล้อง AI</td><td data-l="รุ่น">Raspberry Pi AI Camera (IMX500)</td><td data-l="จำนวน" class="n">1</td><td data-l="น้ำหนัก" class="n">23 g</td><td data-l="ทำไม">ประมวลผลโมเดลตรวจจับในตัวกล้อง (18 g ไม่รวมสาย)</td></tr>
+   <tr><td data-l="ส่วน">เซนเซอร์</td><td data-l="รุ่น">IMU BNO085 · Load cell 1 kg + HX711 · INA226</td><td data-l="จำนวน" class="n">3</td><td data-l="น้ำหนัก" class="n">≈ 36 g</td><td data-l="ทำไม">ทั้งหมดใช้เป็น observation ของ DRL (ท่าทาง, น้ำหนักถัง, ไฟ)</td></tr>
+   <tr><td data-l="ส่วน">แบตเตอรี่</td><td data-l="รุ่น">LiPo 3S 5000 mAh</td><td data-l="จำนวน" class="n">1</td><td data-l="น้ำหนัก" class="n">≈ 380 g</td><td data-l="ทำไม">เลี้ยง servo 12 V ได้ตรง แบตรุ่นนี้หนัก 332–464 g แล้วแต่ยี่ห้อ · ต่อ buck 5 V 5 A เลี้ยง Pi</td></tr>
+   <tr><td data-l="ส่วน">โครง + ขา + ถัง</td><td data-l="รุ่น">PETG (เท้าใช้ TPU 95A) + 623zz ×21</td><td data-l="จำนวน" class="n">—</td><td data-l="น้ำหนัก" class="n">≈ 1,040 g</td><td data-l="ทำไม">ขา 443 g · ลำตัว 310 g · แขน 95 g · ถัง 112 g · น็อต/ลูกปืน 96 g</td></tr>
+  </tbody>
+ </table></div>
+ <p class="mut" style="font-size:14px">ถ้าอยากประหยัด: ใช้ DS3235/DS3225 (PWM) + PCA9685 ×2 แทนได้ แต่จะไม่มีค่ามุมและโหลดของ servo ป้อนให้ DRL ต้องพึ่ง IMU อย่างเดียว ซึ่งเทรนยากกว่า</p>
 </div>
 </section>
 
-<footer class="band">
+<section class="band">
+<div class="wrap grid2">
+ <div>
+  <h2>สมการ CPG + การเทรน DRL</h2>
+  <ul>
+   <li><b>นโยบาย</b>: MLP 2×128 ชั้น รันบน Pi 5 ที่ 50 Hz ส่งออก μᵢ และ ωᵢ ของ oscillator 6 ตัว + Δx, Δh, pitch ของลำตัว (รวม 15 ค่า)</li>
+   <li><b>Observation</b>: IMU, มุม/ความเร็ว/โหลดของ servo, สถานะ CPG, น้ำหนักถัง, คำสั่งความเร็ว, action ก่อนหน้า</li>
+   <li><b>เทรน</b>: PPO ใน Isaac Lab หรือ MuJoCo โดยสุ่มน้ำหนักขยะ 0–0.6 kg ที่ตำแหน่งถัง, แรงเสียดทาน 0.4–1.2, หน่วงเวลา servo 10–40 ms, แรงบิด ±20%, แรงผลัก และพื้นขรุขระ</li>
+   <li><b>Reward</b>: ตามความเร็วที่สั่ง, ใช้พลังงานน้อย, ลำตัวนิ่ง, เท้าไม่ลื่น, SSM เป็นบวก และหักคะแนนเมื่อโหลด servo เกิน 60% stall</li>
+   <li>แนวทางนี้มาจาก <b>CPG-RL</b> (Bellegarda &amp; Ijspeert 2022) ที่ทดสอบบน Unitree A1 และงาน CPG-RL สำหรับ hexapod ใน Isaac Gym</li>
+  </ul>
+ </div>
+<pre>CPG (Hopf oscillator ต่อขา i)
+ṙᵢ = α (μᵢ − rᵢ²) rᵢ
+θ̇ᵢ = ωᵢ + Σⱼ rⱼ wᵢⱼ sin(θⱼ − θᵢ − φᵢⱼ)
+x_foot = x₀ − d · rᵢ · cos θᵢ
+z_foot = −H + h · sin θᵢ   (h_swing / h_stance)
+
+IK ขา 3 DOF (ส่งต่อให้ servo)
+θ1 = atan2(y, x)
+L  = √(x² + y²) − Lc ;  D = √(L² + z²)
+θ2 = atan2(z, L) + acos((Lf² + D² − Lt²) / (2·Lf·D))
+θ3 = acos((Lf² + Lt² − D²) / (2·Lf·Lt)) − 180°</pre>
+</div>
+</section>
+
+<footer class="band" style="background:var(--panel)">
 <div class="wrap">
  <h3>แหล่งอ้างอิง</h3>
  <div class="src">
-  <p>Barth F.G. (2021) A spider in motion, J Comp Physiol A 207:239–255 · <a href="https://doi.org/10.1007/s00359-020-01449-z">doi.org/10.1007/s00359-020-01449-z</a></p>
+  <p>Bellegarda &amp; Ijspeert (2022) CPG-RL · <a href="https://arxiv.org/abs/2211.00458">arxiv.org/abs/2211.00458</a></p>
+  <p>Terrain-adaptive CPG with RL for Hexapod Locomotion (2023) · <a href="https://arxiv.org/abs/2310.07744">arxiv.org/abs/2310.07744</a></p>
+  <p>Isaac Lab (2025) · <a href="https://arxiv.org/abs/2511.04831">arxiv.org/abs/2511.04831</a></p>
+  <p>Waveshare ST3215-HS · <a href="https://www.waveshare.com/wiki/ST3215-HS_Servo_Motor">waveshare.com/wiki/ST3215-HS_Servo_Motor</a></p>
+  <p>Waveshare ST3215 · <a href="https://docs.waveshare.com/ST3215_Servo">docs.waveshare.com/ST3215_Servo</a></p>
+  <p>Waveshare Bus Servo Adapter (A) · <a href="https://www.waveshare.com/bus-servo-adapter-a.htm">waveshare.com</a></p>
+  <p>Raspberry Pi AI Camera · <a href="https://www.raspberrypi.com/products/ai-camera/">raspberrypi.com/products/ai-camera</a></p>
+  <p>Raspberry Pi 5 · <a href="https://www.raspberrypi.com/products/raspberry-pi-5/">raspberrypi.com</a></p>
+  <p>Barth F.G. (2021) A spider in motion · <a href="https://doi.org/10.1007/s00359-020-01449-z">doi.org/10.1007/s00359-020-01449-z</a></p>
   <p>MakeYourPet hexapod · <a href="https://github.com/MakeYourPet/hexapod">github.com/MakeYourPet/hexapod</a></p>
-  <p>Hiwonder SpiderPi Pro · <a href="https://www.hiwonder.com/products/spiderpi-pro">hiwonder.com/products/spiderpi-pro</a></p>
+  <p>Hiwonder SpiderPi Pro · <a href="https://www.hiwonder.com/products/spiderpi-pro">hiwonder.com</a> · JetHexa 2.5 kg · <a href="https://orbbec.com/products/robot-kit/jethexa">orbbec.com</a></p>
   <p>Waveshare HexArth · <a href="https://www.waveshare.com/hexarth.htm">waveshare.com/hexarth.htm</a></p>
-  <p>DS3235 datasheet · <a href="https://hajim.rochester.edu/me/sites/kelley/me240/DS3235-270_datasheet.pdf">hajim.rochester.edu (PDF)</a></p>
-  <p>MG996R datasheet · <a href="https://people.ece.cornell.edu/land/courses/ece4760/FinalProjects/f2017/kmv48_rp625/kmv48_rp625/kmv48_rp625/MG996RTowerPro.pdf">cornell.edu (PDF)</a></p>
-  <p>Hiwonder LX-224 · <a href="https://www.hiwonder.com/products/lx-224">hiwonder.com/products/lx-224</a></p>
-  <p>Pimoroni Servo 2040 · <a href="https://shop.pimoroni.com/en-us/products/servo-2040">shop.pimoroni.com</a></p>
   <p>ZeroBug · <a href="https://hackaday.io/project/180534-zerobug-diy-hexapod-robot">hackaday.io/project/180534</a></p>
   <p>Lynxmotion Phoenix · <a href="https://wiki.lynxmotion.com/info/wiki/lynxmotion/view/ses-v1/ses-v1-robots/ses-v1-3-4-dof-hexapods/phoenix/">wiki.lynxmotion.com</a></p>
-  <p>Bambu PAHT-CF TDS · <a href="https://cdn.shopify.com/s/files/1/0380/5149/files/Bambu_PAHT-CF_Technical_Data_Sheet.pdf">PDF</a></p>
-  <p>RobotShop Robot Leg Torque Tutorial · <a href="https://community.robotshop.com/tutorials/show/robot-leg-torque-tutorial">community.robotshop.com</a></p>
-  <p>Ting, Blickhan &amp; Full (1994) Stability in hexapedal runners · <a href="https://cob.silverchair.com/jeb/article/197/1/251/33602/Dynamic-and-static-stability-in-hexapedal-runners">J Exp Biol</a></p>
-  <p>Instructables 3D Printed Hexapod Robot · <a href="https://www.instructables.com/3D-Printed-Hexapod-Robot">instructables.com</a></p>
+  <p>LiPo 3S 5000 mAh (ตัวอย่างน้ำหนัก) · <a href="https://hobbyking.com/turnigy-5000mah-3s-40c-lipo-pack-w-xt60.html">hobbyking.com</a></p>
+  <p>RobotShop Leg Torque Tutorial · <a href="https://community.robotshop.com/tutorials/show/robot-leg-torque-tutorial">community.robotshop.com</a></p>
  </div>
- <p class="mut" style="font-size:14px;margin-top:16px">ตัวเลขที่ระบุว่า "ประมาณ" มาจากสมมติฐานกระแสของ servo ต้องวัดจริงก่อนใช้ · ตัวเลขสเปก servo แต่ละล็อตอาจต่างกัน ควรเช็ก datasheet ของตัวที่ซื้อจริง</p>
+ <p class="mut" style="font-size:14px;margin-top:16px">ค่าที่ระบุว่า "ประมาณ" (ชิ้นพิมพ์ สายไฟ บอร์ดเล็ก) ต้องชั่งจริงก่อนใช้ · ความเร็วเป็นขอบบนทางทฤษฎี · การตรวจจับของ AI ในโมเดล 3D เป็นค่าสมมติ · การปรับสมดุลในโมเดลใช้กฎง่ายๆ แทนนโยบาย DRL จริง</p>
 </div>
 </footer>
 
@@ -355,20 +358,29 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,k)=>a+(b-a)*k;
 const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
 
+/* ---------- mass bars + gallery (static) ---------- */
+{
+ const MB=[['Servo ขา',1236],['ชิ้นพิมพ์ขา',443],['แบตเตอรี่',380],['แขน + มือคีบ',312],['ลำตัว',310],['อิเล็กทรอนิกส์',247],['ถังท้าย',155],['น็อต / ลูกปืน',96]];
+ const tot=3179,mx=MB[0][1];
+ $('#mb').innerHTML=MB.map(([n,g])=>`<div class="r"><span>${n}</span><div class="tr"><i style="width:${g/mx*100}%"></i></div><span class="v">${g.toLocaleString()} g · ${Math.round(g/tot*100)}%</span></div>`).join('');
+ const gal=$('#gal'),go=d=>{const f=gal.querySelector('figure');gal.scrollBy({left:d*(f.offsetWidth+16),behavior:'smooth'})};
+ $('#gprev').onclick=()=>go(-1);$('#gnext').onclick=()=>go(1);
+ gal.tabIndex=0;gal.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){go(1);e.preventDefault()}if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}});
+}
 /* ---------- torque chart (static) ---------- */
 {
- const SV=[['MG996R @6V',11],['LX-224 @7.4V',20],['DS3225 @7.4V',25],['DS3235 @7.4V',35],['DS3235 PRO @7.4V',41]];
- const MAX=60,pc=v=>v/MAX*100;
- const mk=`<span class="mk s" style="left:${pc(15)}%"></span><span class="mk s" style="left:${pc(18)}%"></span><span class="mk" style="left:${pc(45)}%"></span><span class="mk" style="left:${pc(54)}%"></span>`;
+ const SV=[['XL430-W250 @12V',15.3],['ST3215-HS @12V',20],['ST3215 @12V',30],['DS3235 @7.4V (PWM)',35]];
+ const MAX=40,pc=v=>v/MAX*100;
+ const mk=`<span class="mk s" style="left:${pc(9.2)}%"></span><span class="mk" style="left:${pc(15.9)}%"></span><span class="mk" style="left:${pc(18.4)}%"></span>`;
  $('#tq').innerHTML=SV.map(([n,v])=>`<div class="r"><span>${n}</span><div class="tr"><i style="width:${pc(v)}%"></i>${mk}</div><span class="v">${v} kg·cm</span></div>`).join('');
- $('#ax').innerHTML=[0,15,30,45,60].map(v=>`<span style="left:${pc(v)}%">${v}</span>`).join('');
+ $('#ax').innerHTML=[0,10,20,30,40].map(v=>`<span style="left:${pc(v)}%">${v}</span>`).join('');
 }
 
 const stage=$('#stage'),stEl=$('#st'),hzEl=$('#hz');
 if(!window.THREE||!THREE.OrbitControls){stEl.textContent='โหลดโมเดล 3D ไม่สำเร็จ ลองรีเฟรชหน้า';return}
 
-const DEG=Math.PI/180,Lc=50,Lf=90,Lt=140,RH=95,RN=150,REACH=200,M0=2500,A1=135,A2=125,SH={x:30,y:38};
-const DEF=[{n:'RF',a:-42},{n:'RM',a:-90},{n:'RR',a:-140},{n:'LF',a:42},{n:'LM',a:90},{n:'LR',a:140}];
+const DEG=Math.PI/180,Lc=50,Lf=85,Lt=135,RN=150,REACH=205,M0=3180,A1=135,A2=125,SH={x:40,y:38},BINX=-185;
+const DEF=[{n:'RF',a:-40,x:80,z:72},{n:'RM',a:-90,x:0,z:92},{n:'RR',a:-140,x:-80,z:72},{n:'LF',a:40,x:80,z:-72},{n:'LM',a:90,x:0,z:-92},{n:'LR',a:140,x:-80,z:-72}];
 const GAITS={
  tripod:{b:1/2,o:{RF:0,RM:.5,RR:0,LF:.5,LM:0,LR:.5}},
  ripple:{b:2/3,o:{RR:2/3,RM:1/3,RF:0,LR:1/6,LM:5/6,LF:.5}},
@@ -378,7 +390,7 @@ const CAT={rec:{n:'รีไซเคิล',c:'#e9ad00'},gen:{n:'ทั่ว�
 const TYPES=[{k:'bottle',n:'ขวดพลาสติก',c:'rec',g:25,w:3,h:30},{k:'can',n:'กระป๋อง',c:'rec',g:15,w:2,h:28},{k:'paper',n:'กระดาษยับ',c:'rec',g:10,w:2,h:30},{k:'wrap',n:'ซองขนม',c:'gen',g:8,w:2,h:8},{k:'leaf',n:'เศษอาหาร',c:'org',g:40,w:2,h:12},{k:'bat',n:'ถ่านไฟฉาย',c:'haz',g:20,w:1,h:18}];
 const CAP=5;
 
-let gaitK='tripod',S=60,T=1,H=100,LIFT=35,mode='auto',paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let gaitK='tripod',S=80,T=1,H=120,LIFT=40,balance=true,autoG=false,shB=0,mode='auto',paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let gph=0,cmdV=0,cmdW=0,sV=0,sW=0,act=0,state='seek',pk=null,timer=0,target=null;
 const pose={x:0,z:0,th:0};
 const cnt={rec:0,gen:0,org:0};let grams=0,total=0,hazSeen=0;
@@ -428,16 +440,16 @@ const body=new THREE.Group();scene.add(body);
  const rg=new THREE.Mesh(new THREE.TorusGeometry(15,2.5,8,24),M('#4fd1c5',{emissive:'#1aa39a',emissiveIntensity:.6}));rg.rotation.y=Math.PI/2;rg.position.set(167,8,0);body.add(rg);
  [[146,26,18],[146,26,-18],[150,18,32],[150,18,-32]].forEach(p=>{const e=mesh(new THREE.SphereGeometry(6,12,8),mLens);e.position.set(p[0],p[1],p[2]);body.add(e)});
  const pd=link(45,22,22,mBody);pd.position.set(-100,10,0);pd.rotation.y=Math.PI;body.add(pd);}
-const abd=new THREE.Group();abd.position.set(-215,20,0);body.add(abd);
-{const rim=mesh(new THREE.TorusGeometry(92,5,8,32),mBody);rim.rotation.x=Math.PI/2;rim.position.y=45;abd.add(rim);
- const bag=new THREE.Mesh(new THREE.SphereGeometry(110,32,20),M('#2f9e5b',{transparent:true,opacity:.38,roughness:.3,depthWrite:false}));bag.scale.set(1.2,.85,1);abd.add(bag);}
+const abd=new THREE.Group();abd.position.set(BINX,15,0);body.add(abd);
+{const rim=mesh(new THREE.TorusGeometry(70,4,8,32),mBody);rim.rotation.x=Math.PI/2;rim.position.y=36;abd.add(rim);
+ const bag=new THREE.Mesh(new THREE.SphereGeometry(95,32,20),M('#2f9e5b',{transparent:true,opacity:.38,roughness:.3,depthWrite:false}));bag.scale.set(.85,.62,.8);abd.add(bag);}
 const binMesh={};
-['rec','gen','org'].forEach((k,i)=>{const g=new THREE.CylinderGeometry(25,25,100,16);g.translate(0,50,0);const m=new THREE.Mesh(g,M(CAT[k].c,{roughness:.5}));m.position.set(0,-62,(i-1)*52);m.scale.y=.02;abd.add(m);binMesh[k]=m});
+['rec','gen','org'].forEach((k,i)=>{const g=new THREE.CylinderGeometry(19,19,75,16);g.translate(0,37.5,0);const m=new THREE.Mesh(g,M(CAT[k].c,{roughness:.5}));m.position.set(0,-45,(i-1)*42);m.scale.y=.02;abd.add(m);binMesh[k]=m});
 
 /* legs */
 const legs=DEF.map(d=>{
  const a=d.a*DEG,ca=Math.cos(a),sa=Math.sin(a);
- const hip=new THREE.Group();hip.position.set(RH*ca,0,-RH*sa);hip.rotation.y=a;body.add(hip);
+ const hip=new THREE.Group();hip.position.set(d.x,0,d.z);hip.rotation.y=a;body.add(hip);
  const cx=new THREE.Group();hip.add(cx);
  cx.add(mesh(new THREE.BoxGeometry(30,34,22),mServo));cx.add(link(Lc,8,8,mLeg));
  const fm=new THREE.Group();fm.position.x=Lc;cx.add(fm);
@@ -446,7 +458,7 @@ const legs=DEF.map(d=>{
  const tb=new THREE.Group();tb.position.x=Lf;fm.add(tb);
  tb.add(mesh(new THREE.SphereGeometry(12,14,10),mServo));tb.add(link(Lt,8,2.5,mLeg));
  const ft=mesh(new THREE.SphereGeometry(5.5,10,8),mYel);ft.position.x=Lt;tb.add(ft);
- return {n:d.n,a,ca,sa,hx:RH*ca,hz:-RH*sa,nx:(RH+RN)*ca,nz:-(RH+RN)*sa,cx,fm,tb,fx:0,fy:0,fz:0,st:true,t1:0,t2:0,t3:0,L:0};
+ return {n:d.n,a,ca,sa,hx:d.x,hz:d.z,nx:d.x+RN*ca,nz:d.z-RN*sa,cx,fm,tb,fx:0,fy:0,fz:0,st:true,t1:0,t2:0,t3:0,L:0};
 });
 
 /* arm */
@@ -461,7 +473,7 @@ const fingers=[1,-1].map(s=>{const f=new THREE.Group();f.position.z=s*9;wr.add(f
 const tip=new THREE.Object3D();tip.position.x=30;wr.add(tip);
 function ik2(r,y){let d=clamp(Math.hypot(r,y),Math.abs(A1-A2)+2,A1+A2-1);const b=Math.atan2(y,r),al=Math.acos(clamp((A1*A1+d*d-A2*A2)/(2*A1*d),-1,1)),g=Math.acos(clamp((A1*A1+A2*A2-d*d)/(2*A1*A2),-1,1));const qa=b+al,qb=b-al;return Math.sin(qa)>=Math.sin(qb)?[qa,-(Math.PI-g)]:[qb,Math.PI-g]}
 function setArm(yaw,r,y,open){tur.rotation.y=yaw;const q=ik2(r,y);sh.rotation.z=q[0];el.rotation.z=q[1];wr.rotation.z=-Math.PI/2-(q[0]+q[1]);fingers.forEach(f=>f.rotation.y=-f.userData.s*open*.45)}
-const REST=[70,60],TOP=[0,330],BAG=[-245,57];
+const REST=[70,60],TOP=[0,330],BAG=[-225,45];
 setArm(0,REST[0],REST[1],1);
 
 /* ground overlays */
@@ -501,9 +513,11 @@ const dets=Array.from({length:8},()=>{const d=document.createElement('div');d.cl
 const local=(x,z)=>{const dx=x-pose.x,dz=z-pose.z,c=Math.cos(pose.th),s=Math.sin(pose.th);return [dx*c-dz*s,dx*s+dz*c]};
 function startPick(it){it.taken=true;state='pick';pk={it,t:0,dropped:false};cmdV=cmdW=0;target=null}
 function deposit(it){it.m.visible=false;cnt[it.t.c]++;grams+=it.t.g;total++;updBins();
+ if(balance&&grams>=120&&gaitK==='tripod'){setGait('ripple');autoG=true}
  if(['rec','gen','org'].some(k=>cnt[k]>=CAP)){state='full';timer=2.8}}
 function updBins(){['rec','gen','org'].forEach(k=>{$('#b-'+k).textContent=cnt[k];$('#g-'+k).style.width=(cnt[k]/CAP*100)+'%';binMesh[k].scale.y=Math.max(.02,cnt[k]/CAP)});$('#tot').textContent=`เก็บไปแล้ว ${total} ชิ้น`}
-function emptyBag(){cnt.rec=cnt.gen=cnt.org=0;grams=0;updBins()}
+function emptyBag(){cnt.rec=cnt.gen=cnt.org=0;grams=0;updBins();if(autoG){setGait('tripod');autoG=false}}
+function setGait(g){gaitK=g;document.querySelectorAll('#gait button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g))}
 
 function autopilot(dt){
  if(!target||target.taken){let best=null,bd=1e9;for(const it of items){if(it.taken||it.t.c==='haz')continue;const l=local(it.x,it.z),d=Math.hypot(l[0],l[1])+Math.abs(Math.atan2(-l[1],l[0]))*120;if(d<bd){bd=d;best=it}}target=best}
@@ -549,6 +563,7 @@ function step(dt){
  else if(mode==='auto')autopilot(dt);else freeDrive();
  const G=GAITS[gaitK],b=G.b,vmax=S/(b*T),wmax=vmax/180;
  const k=Math.min(1,dt*3);sV+=(cmdV-sV)*k;sW+=(cmdW-sW)*k;
+ shB+=((balance?BINX*grams/(M0+grams):0)-shB)*Math.min(1,dt*1.5);
  act=clamp(Math.hypot(sV,sW*.8),0,1);
  const vx=sV*vmax,w=sW*wmax;
  pose.x+=vx*Math.cos(pose.th)*dt;pose.z+=-vx*Math.sin(pose.th)*dt;pose.th+=w*dt;
@@ -556,10 +571,10 @@ function step(dt){
  body.position.set(pose.x,H,pose.z);body.rotation.y=pose.th;
  const lift=LIFT*Math.min(1,act*3);
  for(const L of legs){
-  const ph=(gph+G.o[L.n])%1,pvx=-vx-w*L.nz,pvz=w*L.nx,Dx=pvx*b*T,Dz=pvz*b*T;
+  const NX=L.nx+shB,ph=(gph+G.o[L.n])%1,pvx=-vx-w*L.nz,pvz=w*NX,Dx=pvx*b*T,Dz=pvz*b*T;
   let fx,fy=-H,fz;
-  if(ph<b){const u=ph/b;fx=L.nx+Dx*(u-.5);fz=L.nz+Dz*(u-.5);L.st=true}
-  else{const s=(ph-b)/(1-b),e=(1-Math.cos(Math.PI*s))/2;fx=L.nx+Dx*(.5-e);fz=L.nz+Dz*(.5-e);fy=-H+lift*Math.sin(Math.PI*s);L.st=lift<1}
+  if(ph<b){const u=ph/b;fx=NX+Dx*(u-.5);fz=L.nz+Dz*(u-.5);L.st=true}
+  else{const s=(ph-b)/(1-b),e=(1-Math.cos(Math.PI*s))/2;fx=NX+Dx*(.5-e);fz=L.nz+Dz*(.5-e);fy=-H+lift*Math.sin(Math.PI*s);L.st=lift<1}
   L.fx=fx;L.fy=fy;L.fz=fz;legIK(L,fx,fy,fz);
  }
 }
@@ -595,7 +610,7 @@ function frame(now){
  cone.position.set(pose.x,1,pose.z);cone.rotation.z=pose.th;
  // support polygon
  const stance=legs.filter(L=>L.st).map(L=>[L.fx,L.fz]);
- const hl=hull(stance),cgx=-215*grams/(M0+grams),sm=ssm(hl,[cgx,0]);
+ const hl=hull(stance),cgx=BINX*grams/(M0+grams),sm=ssm(hl,[cgx,0]);
  const c=Math.cos(pose.th),s=Math.sin(pose.th);
  hl.forEach((p,i)=>{polyPos[i*3]=pose.x+p[0]*c+p[1]*s;polyPos[i*3+1]=1.5;polyPos[i*3+2]=pose.z-p[0]*s+p[1]*c});
  if(hl.length){polyPos[hl.length*3]=polyPos[0];polyPos[hl.length*3+1]=1.5;polyPos[hl.length*3+2]=polyPos[2]}
@@ -636,13 +651,15 @@ function readouts(sm){
  else if(mode==='free')msg='บังคับเอง: W/S เดิน · A/D เลี้ยว · เดินเข้าใกล้ขยะเพื่อหยิบ';
  else msg=target?`AI เจอ ${target.t.n} → กำลังเดินเข้าไป`:'กำลังสแกนหาขยะ';
  stEl.textContent=msg;
+ const blEl=$('#bl');blEl.hidden=!(grams>0);blEl.textContent=balance?`ถังหนัก ${grams} g → เลื่อนลำตัวไปหน้า ${Math.round(-shB)} mm${autoG?' · เปลี่ยนเป็น Ripple':''}`:`ถังหนัก ${grams} g · ปิดการปรับสมดุล`;
  hzEl.hidden=!hazSeen;hzEl.textContent=`เจอขยะอันตราย ${hazSeen} ชิ้น: แจ้งเตือน ไม่หยิบ`;
 }
 
 /* ---------- UI ---------- */
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
-document.querySelectorAll('#gait button').forEach(b=>b.onclick=()=>{gaitK=b.dataset.g;document.querySelectorAll('#gait button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+document.querySelectorAll('#gait button').forEach(b=>b.onclick=()=>{setGait(b.dataset.g);autoG=false});
+document.querySelectorAll('#bal button').forEach(b=>b.onclick=()=>{balance=b.dataset.b==='1';document.querySelectorAll('#bal button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#padbox').hidden=mode!=='free';if(state==='seek'||state==='free')state=mode==='auto'?'seek':'free';target=null;cmdV=cmdW=0});
 const rng=(id,out,f,u)=>{const r=$(id);r.oninput=()=>{f(+r.value);$(out).textContent=(u==='s'?(+r.value).toFixed(1):r.value)+' '+(u==='s'?'s':'mm')}};
 rng('#rS','#oS',v=>S=v);rng('#rT','#oT',v=>T=v,'s');rng('#rH','#oH',v=>H=v);rng('#rL','#oL',v=>LIFT=v);

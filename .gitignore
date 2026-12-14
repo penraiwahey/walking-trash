@@ -11,3 +11,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# แบบร่างที่ทีมสร้างเอง ให้อัปขึ้นได้
+!design/*.pdf
+!docs/design/*.pdf
