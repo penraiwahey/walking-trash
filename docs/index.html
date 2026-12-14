@@ -111,6 +111,7 @@ li{margin:.25em 0}
 .mb .tr{height:20px;background:var(--bg);border-radius:4px;overflow:hidden}
 .mb .tr i{display:block;height:100%;background:#6b8f7c}
 .mb .r:first-child .tr i{background:var(--band)}
+.mb.cost .tr i{background:var(--yel)}
 .mb .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
 .gal figure{flex:0 0 min(86%,760px);margin:0;scroll-snap-align:start}
@@ -256,6 +257,22 @@ code{font-size:.92em;background:var(--panel);padding:1px 5px;border-radius:4px}
  <div class="tq" id="tq"></div>
  <div class="axis"><span></span><div id="ax"></div><span></span></div>
  <div class="legend"><span><i style="background:var(--rec)"></i>ripple ถังเต็ม (mg/4): 9.2</span><span><i style="background:var(--haz)"></i>tripod แย่สุด (mg/2): ถังว่าง 15.9, ถังเต็ม 18.4</span></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+ <h2>ราคาประมาณ 26,267–34,768 บาท (servo คิดเป็นกว่าครึ่ง)</h2>
+ <p class="mut" style="max-width:76ch">คิดที่ 33 บาท/USD และบวกค่าส่ง + VAT นำเข้า 10–20% สำหรับของที่ต้องสั่งจากต่างประเทศ ราคา servo, Pi และกล้องอ้างอิงผู้ผลิต ส่วนของชิ้นเล็กเป็นค่าประมาณ รวมเครื่องมือ (ที่ชาร์จ LiPo) และ servo สำรอง 2 ตัวแล้วเป็น 28,815–38,910 บาท · รายการเต็มอยู่ใน <code>design/cost_budget.csv</code></p>
+ <div class="grid2">
+  <div class="mb cost"><div class="r"><span>Servo</span><div class="tr"><i style="margin-left:85.5%;width:14.5%"></i></div><span class="v">15,897–18,584</span></div><div class="r"><span>คอมพิวเตอร์ + กล้อง</span><div class="tr"><i style="margin-left:31.2%;width:7.8%"></i></div><span class="v">5,789–7,235</span></div><div class="r"><span>วัสดุพิมพ์ + ฮาร์ดแวร์</span><div class="tr"><i style="margin-left:10.9%;width:8.9%"></i></div><span class="v">2,018–3,670</span></div><div class="r"><span>ไฟฟ้า</span><div class="tr"><i style="margin-left:8.2%;width:8.6%"></i></div><span class="v">1,516–3,119</span></div><div class="r"><span>เครื่องมือ (ถ้ายังไม่มี)</span><div class="tr"><i style="margin-left:5.7%;width:7.3%"></i></div><span class="v">1,050–2,400</span></div><div class="r"><span>บอร์ด + เซนเซอร์</span><div class="tr"><i style="margin-left:5.6%;width:6.0%"></i></div><span class="v">1,047–2,160</span></div><div class="r"><span>อะไหล่สำรอง (แนะนำ)</span><div class="tr"><i style="margin-left:8.1%;width:1.3%"></i></div><span class="v">1,498–1,742</span></div></div>
+  <div class="grid2" style="gap:16px">
+   <div class="card"><div class="mut">Servo 21 ตัว (ST3215 + HS)</div><div class="big">≈ 16–19k <small>บาท</small></div><p class="mut" style="margin:6px 0 0">$21.99 ต่อตัวที่ Waveshare · สั่งพร้อมกันทีเดียวจะประหยัดค่าส่ง</p></div>
+   <div class="card"><div class="mut">Pi 5 + AI Camera</div><div class="big">≈ 5.4–6.5k <small>บาท</small></div><p class="mut" style="margin:6px 0 0">ราคา Pi 5 ขึ้นหลายรอบในปี 2026 เพราะแรมแพง</p></div>
+   <div class="card"><div class="mut">ถ้าอยากลดงบ</div><div class="big">−2–3k <small>บาท</small></div><p class="mut" style="margin:6px 0 0">เปลี่ยนเป็น Camera Module 3 (รันโมเดลบน Pi แทน) และใช้ MPU6050 แทน BNO085</p></div>
+   <div class="card"><div class="mut">เทียบหุ่นสำเร็จรูป</div><div class="big">≈ 14.5k <small>บาท</small></div><p class="mut" style="margin:6px 0 0">HexArth $439.99 ไม่มีแขน ถัง แบต และ Pi</p></div>
+  </div>
+ </div>
 </div>
 </section>
 

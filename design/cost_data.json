@@ -1,0 +1,343 @@
+{
+ "fx": 33.0,
+ "import_overhead": [
+  0.1,
+  0.2
+ ],
+ "robot": [
+  26267,
+  34768
+ ],
+ "tools": [
+  1050,
+  2400
+ ],
+ "spares": [
+  1498,
+  1742
+ ],
+ "all": [
+  28815,
+  38910
+ ],
+ "groups": {
+  "Servo": [
+   15897,
+   18584
+  ],
+  "คอมพิวเตอร์ + กล้อง": [
+   5789,
+   7235
+  ],
+  "บอร์ด + เซนเซอร์": [
+   1047,
+   2160
+  ],
+  "ไฟฟ้า": [
+   1516,
+   3119
+  ],
+  "วัสดุพิมพ์ + ฮาร์ดแวร์": [
+   2018,
+   3670
+  ],
+  "เครื่องมือ (ถ้ายังไม่มี)": [
+   1050,
+   2400
+  ],
+  "อะไหล่สำรอง (แนะนำ)": [
+   1498,
+   1742
+  ]
+ },
+ "rows": [
+  {
+   "section": "หุ่น",
+   "group": "Servo",
+   "item": "Waveshare ST3215 30 kg·cm 12V (femur)",
+   "qty": 6,
+   "unit": "20.63–21.99 USD",
+   "low": 4493,
+   "high": 5225,
+   "mid": 4859,
+   "imported": true,
+   "src": "ทางการ: Waveshare $21.99 (ราคาขั้นบันได ~$20.63)"
+  },
+  {
+   "section": "หุ่น",
+   "group": "Servo",
+   "item": "Waveshare ST3215-HS (coxa + tibia + แขน)",
+   "qty": 15,
+   "unit": "20.63–21.99 USD",
+   "low": 11233,
+   "high": 13062,
+   "mid": 12148,
+   "imported": true,
+   "src": "ทางการ: Waveshare $21.99"
+  },
+  {
+   "section": "หุ่น",
+   "group": "Servo",
+   "item": "TowerPro MG90S (มือคีบ, รางเลือกช่อง)",
+   "qty": 2,
+   "unit": "2.59–4.5 USD",
+   "low": 171,
+   "high": 297,
+   "mid": 234,
+   "imported": false,
+   "src": "Waveshare $2.59 · ร้านไทยประมาณ 90–150 บาท"
+  },
+  {
+   "section": "หุ่น",
+   "group": "คอมพิวเตอร์ + กล้อง",
+   "item": "Raspberry Pi 5 4GB",
+   "qty": 1,
+   "unit": "2850–3700 THB",
+   "low": 2850,
+   "high": 3700,
+   "mid": 3275,
+   "imported": false,
+   "src": "RS Thailand 3,381 บาท รวม VAT · ราคาทางการขึ้นเป็น $85–110 ในปี 2026"
+  },
+  {
+   "section": "หุ่น",
+   "group": "คอมพิวเตอร์ + กล้อง",
+   "item": "Active Cooler ของ Pi 5",
+   "qty": 1,
+   "unit": "4.49–11 USD",
+   "low": 148,
+   "high": 363,
+   "mid": 256,
+   "imported": false,
+   "src": "Waveshare $4.49 · ร้านค้า $11"
+  },
+  {
+   "section": "หุ่น",
+   "group": "คอมพิวเตอร์ + กล้อง",
+   "item": "Raspberry Pi AI Camera (IMX500)",
+   "qty": 1,
+   "unit": "70 USD",
+   "low": 2541,
+   "high": 2772,
+   "mid": 2656,
+   "imported": true,
+   "src": "ทางการ: $70"
+  },
+  {
+   "section": "หุ่น",
+   "group": "คอมพิวเตอร์ + กล้อง",
+   "item": "microSD 64 GB (A2)",
+   "qty": 1,
+   "unit": "250–400 THB",
+   "low": 250,
+   "high": 400,
+   "mid": 325,
+   "imported": false,
+   "src": "ประมาณ"
+  },
+  {
+   "section": "หุ่น",
+   "group": "บอร์ด + เซนเซอร์",
+   "item": "ESP32-S3-DevKitC-1 N16R8",
+   "qty": 1,
+   "unit": "12–20 USD",
+   "low": 396,
+   "high": 660,
+   "mid": 528,
+   "imported": false,
+   "src": "ร้านค้า $12–20"
+  },
+  {
+   "section": "หุ่น",
+   "group": "บอร์ด + เซนเซอร์",
+   "item": "Waveshare Bus Servo Adapter (A)",
+   "qty": 1,
+   "unit": "4.99–8.2 USD",
+   "low": 181,
+   "high": 325,
+   "mid": 253,
+   "imported": true,
+   "src": "ทางการ: $4.99"
+  },
+  {
+   "section": "หุ่น",
+   "group": "บอร์ด + เซนเซอร์",
+   "item": "IMU BNO085",
+   "qty": 1,
+   "unit": "10–25 USD",
+   "low": 330,
+   "high": 825,
+   "mid": 578,
+   "imported": false,
+   "src": "ประมาณ: โคลน ~$10 · Adafruit ~$25"
+  },
+  {
+   "section": "หุ่น",
+   "group": "บอร์ด + เซนเซอร์",
+   "item": "Load cell 1 kg + HX711",
+   "qty": 1,
+   "unit": "80–200 THB",
+   "low": 80,
+   "high": 200,
+   "mid": 140,
+   "imported": false,
+   "src": "ประมาณ"
+  },
+  {
+   "section": "หุ่น",
+   "group": "บอร์ด + เซนเซอร์",
+   "item": "INA226 วัดแรงดัน/กระแส",
+   "qty": 1,
+   "unit": "60–150 THB",
+   "low": 60,
+   "high": 150,
+   "mid": 105,
+   "imported": false,
+   "src": "ประมาณ"
+  },
+  {
+   "section": "หุ่น",
+   "group": "ไฟฟ้า",
+   "item": "LiPo 3S 5000 mAh 40C",
+   "qty": 1,
+   "unit": "27.99–50.99 USD",
+   "low": 1016,
+   "high": 2019,
+   "mid": 1518,
+   "imported": true,
+   "src": "HobbyKing Turnigy $27.99–50.99"
+  },
+  {
+   "section": "หุ่น",
+   "group": "ไฟฟ้า",
+   "item": "Buck 12V→5V 5A (เลี้ยง Pi)",
+   "qty": 1,
+   "unit": "150–400 THB",
+   "low": 150,
+   "high": 400,
+   "mid": 275,
+   "imported": false,
+   "src": "ประมาณ"
+  },
+  {
+   "section": "หุ่น",
+   "group": "ไฟฟ้า",
+   "item": "XT60 + สวิตช์ + ฟิวส์",
+   "qty": 1,
+   "unit": "150–300 THB",
+   "low": 150,
+   "high": 300,
+   "mid": 225,
+   "imported": false,
+   "src": "ประมาณ"
+  },
+  {
+   "section": "หุ่น",
+   "group": "ไฟฟ้า",
+   "item": "สายไฟ + ขั้วต่อ + ท่อหด",
+   "qty": 1,
+   "unit": "200–400 THB",
+   "low": 200,
+   "high": 400,
+   "mid": 300,
+   "imported": false,
+   "src": "ประมาณ (สาย bus servo มากับ servo)"
+  },
+  {
+   "section": "หุ่น",
+   "group": "วัสดุพิมพ์ + ฮาร์ดแวร์",
+   "item": "เส้น PETG 1 kg (ใช้ ~1.0 kg + เผื่อ 30%)",
+   "qty": 2,
+   "unit": "450–750 THB",
+   "low": 900,
+   "high": 1500,
+   "mid": 1200,
+   "imported": false,
+   "src": "ประมาณ: ยี่ห้อทั่วไป · Verbatim ที่ RS ~1,600 บาท"
+  },
+  {
+   "section": "หุ่น",
+   "group": "วัสดุพิมพ์ + ฮาร์ดแวร์",
+   "item": "เส้น TPU 95A (ทำเท้า)",
+   "qty": 1,
+   "unit": "600–1000 THB",
+   "low": 600,
+   "high": 1000,
+   "mid": 800,
+   "imported": false,
+   "src": "ประมาณ"
+  },
+  {
+   "section": "หุ่น",
+   "group": "วัสดุพิมพ์ + ฮาร์ดแวร์",
+   "item": "ลูกปืน 623zz",
+   "qty": 21,
+   "unit": "8–20 THB",
+   "low": 168,
+   "high": 420,
+   "mid": 294,
+   "imported": false,
+   "src": "ประมาณ"
+  },
+  {
+   "section": "หุ่น",
+   "group": "วัสดุพิมพ์ + ฮาร์ดแวร์",
+   "item": "ชุดสกรู M2/M3 + heat-set insert",
+   "qty": 1,
+   "unit": "300–600 THB",
+   "low": 300,
+   "high": 600,
+   "mid": 450,
+   "imported": false,
+   "src": "ประมาณ"
+  },
+  {
+   "section": "หุ่น",
+   "group": "วัสดุพิมพ์ + ฮาร์ดแวร์",
+   "item": "ถุงซับในผ้า/ตาข่าย",
+   "qty": 1,
+   "unit": "50–150 THB",
+   "low": 50,
+   "high": 150,
+   "mid": 100,
+   "imported": false,
+   "src": "ประมาณ"
+  },
+  {
+   "section": "เครื่องมือ",
+   "group": "เครื่องมือ (ถ้ายังไม่มี)",
+   "item": "ที่ชาร์จ LiPo แบบ balance",
+   "qty": 1,
+   "unit": "900–2000 THB",
+   "low": 900,
+   "high": 2000,
+   "mid": 1450,
+   "imported": false,
+   "src": "ประมาณ"
+  },
+  {
+   "section": "เครื่องมือ",
+   "group": "เครื่องมือ (ถ้ายังไม่มี)",
+   "item": "ถุงกันไฟสำหรับชาร์จ LiPo",
+   "qty": 1,
+   "unit": "150–400 THB",
+   "low": 150,
+   "high": 400,
+   "mid": 275,
+   "imported": false,
+   "src": "ประมาณ"
+  },
+  {
+   "section": "อะไหล่",
+   "group": "อะไหล่สำรอง (แนะนำ)",
+   "item": "ST3215-HS สำรอง",
+   "qty": 2,
+   "unit": "20.63–21.99 USD",
+   "low": 1498,
+   "high": 1742,
+   "mid": 1620,
+   "imported": true,
+   "src": "ทางการ: Waveshare"
+  }
+ ]
+}
