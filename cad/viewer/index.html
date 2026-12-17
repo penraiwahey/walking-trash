@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ขยะเดินได้ โมเดลต้นแบบ 3D</title>
+<meta name="claude:search" content="ตัวดูโมเดล 3D ของหุ่นยนต์หกขาเก็บขยะ หมุน ซูม สลับท่ายืน คีบ และเทลงถังได้ ซ่อนหรือแสดงกลุ่มชิ้นส่วนเพื่อดูการประกอบภายใน พร้อมตารางขนาดหลักและผลตรวจการชน Hexapod CAD viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mut:light-dark(#4a5560,#a9bcb1);--acc:#00a862;--mist:light-dark(#eafaf2,#0f241a);--line:light-dark(#d9e2dc,#1f3a2b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,system-ui,sans-serif;overflow-x:clip}
+header{padding:18px 20px 8px;max-width:1240px;margin:auto}
+h1{font:500 clamp(28px,4vw,44px)/1.05 "Space Grotesk",Sarabun,sans-serif;margin:0 0 6px}
+p{margin:0;color:var(--mut)}
+#wrap{position:relative;height:min(68vh,640px);background:var(--mist);border-block:1px solid var(--line)}
+#c{width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;max-width:1240px;margin:12px auto;padding:0 20px}
+button{font:600 15px Sarabun,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:8px 20px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+h2{font:500 22px/1.2 "Space Grotesk",Sarabun,sans-serif;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}th{color:var(--mut);font-weight:600}
+.big{font:500 40px/1 "Space Grotesk",sans-serif;color:var(--acc)}
+.figs{display:flex;flex-wrap:wrap;gap:24px;margin:8px 0 4px}.figs div{display:grid}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+<h1>ขยะเดินได้: โมเดลต้นแบบประกอบครบชุด</h1>
+<p>ลากเพื่อหมุน เลื่อนล้อเพื่อซูม คลิกขวาเพื่อเลื่อน เลือกท่าและกลุ่มชิ้นส่วนด้านล่าง หน่วยเป็นมิลลิเมตร</p>
+</header>
+<div id="wrap"><canvas id="c"></canvas><div id="load">กำลังโหลดโมเดล…</div></div>
+<div class="bar" id="poses"></div>
+<div class="bar" id="groups"></div>
+<main>
+<section>
+<h2>ตัวเลขหลักจากโมเดล</h2>
+<div class="figs">
+<div><span class="big">3.44 kg</span><small>น้ำหนักตัวเปล่า (ประมาณจาก CAD)</small></div>
+<div><span class="big">1.99 L</span><small>ความจุถัง 3 ช่อง</small></div>
+<div><span class="big">0</span><small>จุดชนใน 3 ท่าหลัก 12 ช่วงขา 12 ช่วงแขน</small></div>
+</div>
+<table class="stack"><thead><tr><th>รายการ</th><th>ค่า</th></tr></thead><tbody id="dims"></tbody></table>
+</section>
+<section>
+<h2>ช่วงการเคลื่อนที่ที่ตรวจแล้ว</h2>
+<table class="stack"><thead><tr><th>กรณี</th><th>ผล</th></tr></thead><tbody id="rom"></tbody></table>
+</section>
+</main>
+<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+{
+const D=[["ลำตัว (แผ่นบน/ล่าง)","240 × 200 mm, หนา 3, ช่องระหว่างแผ่น 40"],["ขา Lc / Lf / Lt","50 / 85 / 135 mm"],["ความสูงสะโพกยืนปกติ","120 mm"],["Servo ขา/แขน","ST3215 / ST3215-HS 45.2 × 24.7 × 35"],["ความกว้างข้อต่อขา","58 mm (แผ่นข้าง tibia อยู่นอกแผ่น femur)"],["แขน A1 / A2 / ปากคีบ","135 / 125 / 45 mm, แกนไหล่สูง 44"],["แบต 3S 5000 mAh","ถาดใต้แผ่นล่าง x = +50"],["ถังท้าย","150 × 150 × 105, หน้าเรียว 90"],["CoG ถังว่าง / เต็ม 500 g","x −3 / −30 mm"],["ระยะใต้ท้องถัง","30 mm ที่ H = 120"]];
+const R=[["ขาหน้าและกลางหมุนเข้าหากัน ±20°","ไม่ชน"],["ขาหลังหมุนเข้าหาถัง 20°","ไม่ชน (ชนที่ 25°)"],["ย่อตัว H = 90 / ยืดตัว H = 150","ชิ้นส่วนไม่ชนกัน แต่ถังแตะพื้นที่ H = 90 จึงกำหนด H ≥ 105"],["ยกเท้า 40 mm ระยะ 110 / 190","ไม่ชน"],["พับเข่า t3 = −135°","ไม่ชน"],["ป้อมหมุนแขน ±45° ถึง ±135°","ไม่ชน"],["ท่าคีบพื้น 205 mm หน้าตัว","ไม่ชน ห่างกล้อง 30 mm"],["ท่าเทลงถัง","ไม่ชน"]];
+const row=a=>`<tr><td>${a[0]}</td><td>${a[1]}</td></tr>`;
+document.getElementById('dims').innerHTML=D.map(row).join('');
+document.getElementById('rom').innerHTML=R.map(row).join('');
+}
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+const cv=document.getElementById('c'),wrap=document.getElementById('wrap'),ld=document.getElementById('load');
+const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xffffff,0x667788,1.6));
+const dl=new THREE.DirectionalLight(0xffffff,2.2);dl.position.set(300,600,400);sc.add(dl);
+const dl2=new THREE.DirectionalLight(0xffffff,.7);dl2.position.set(-400,200,-300);sc.add(dl2);
+const cam=new THREE.PerspectiveCamera(35,1,5,6000);cam.position.set(520,420,-620);
+const oc=new OrbitControls(cam,cv);oc.target.set(-30,-20,0);oc.enableDamping=true;
+const grid=new THREE.GridHelper(900,18,0x88a094,0xc5d3cb);grid.position.y=-120.5;sc.add(grid);
+const root=new THREE.Group();root.rotation.x=-Math.PI/2;sc.add(root);
+const POSES=[["stand_rest","ยืน แขนพับเก็บ"],["stand_reach","คีบขยะที่พื้น"],["stand_dump","เทลงถัง"]];
+const GROUPS=[["ขา",n=>/^(L|R)[FMR]_/.test(n)],["แขน",n=>/^(turret|turntable|shoulder|upper|elbow|forearm|claw|scoop)/.test(n)],["ลำตัว",n=>/^(plate|standoff)/.test(n)],["อิเล็กทรอนิกส์",n=>/^(pi5|esp32|bus_|buck|imu|power|camera|cam_)/.test(n)],["แบตเตอรี่",n=>/^battery/.test(n)],["ถังและ load cell",n=>/^(bin|chute|load_cell|cell_)/.test(n)]];
+const vis=Object.fromEntries(GROUPS.map(g=>[g[0],true]));const cache={};let cur=null;
+const loader=new GLTFLoader();
+function applyVis(){if(!cur)return;cur.traverse(o=>{if(!o.isMesh)return;const n=o.name||o.parent?.name||'';const g=GROUPS.find(g=>g[1](n));o.visible=g?vis[g[0]]:true})}
+async function show(k){
+ if(!cache[k]){ld.style.display='grid';ld.textContent='กำลังโหลดโมเดล…';
+  try{const res=await fetch(k+'.glb');const tot=+res.headers.get('Content-Length')||0;const rd=res.body.getReader();let got=0,parts=[];
+   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;ld.textContent=`กำลังโหลดโมเดล… ${(got/1e6).toFixed(1)}${tot?' / '+(tot/1e6).toFixed(1):''} MB`}
+   const buf=await new Blob(parts).arrayBuffer();const g=await loader.parseAsync(buf,'');
+   g.scene.traverse(o=>{if(o.isMesh){o.material.side=THREE.DoubleSide;o.add(new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),new THREE.LineBasicMaterial({color:0x1a1a1a,transparent:true,opacity:.3})))}});
+   cache[k]=g.scene}catch(e){ld.textContent='โหลดโมเดลไม่สำเร็จ';return}}
+ if(cur)root.remove(cur);cur=cache[k];root.add(cur);applyVis();ld.style.display='none';
+ document.querySelectorAll('#poses button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
+const pb=document.getElementById('poses');pb.innerHTML=POSES.map(p=>`<button data-k="${p[0]}" aria-pressed="false">${p[1]}</button>`).join('');
+pb.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
+const gb=document.getElementById('groups');gb.innerHTML=GROUPS.map(g=>`<button data-g="${g[0]}" aria-pressed="true">${g[0]}</button>`).join('');
+gb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;vis[b.dataset.g]=!vis[b.dataset.g];b.setAttribute('aria-pressed',vis[b.dataset.g]);applyVis()});
+const ro=new ResizeObserver(()=>{const w=wrap.clientWidth,h=wrap.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(wrap);
+(function loop(){oc.update();r.render(sc,cam);requestAnimationFrame(loop)})();
+show('stand_rest');
+}
+</script>
+</body>
+</html>
