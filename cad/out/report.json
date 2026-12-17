@@ -1,0 +1,753 @@
+{
+ "params": {
+  "Lc": 50,
+  "Lf": 85,
+  "Lt": 135,
+  "H": 120,
+  "reach": 150,
+  "plate_t": 3,
+  "plate_gap": 40,
+  "A1": 135,
+  "A2": 125,
+  "claw": 45,
+  "turret_x": 40,
+  "sh_z": 44,
+  "bin_x0": -127,
+  "bin_len": 150,
+  "bin_w": 150,
+  "bin_wf": 90,
+  "bin_taper": 75,
+  "bin_zb": -90,
+  "bin_zt": 15,
+  "bin_wall": 1.8,
+  "clr": 0.3
+ },
+ "poses": {
+  "stand_rest": {
+   "legs_deg": {
+    "LF": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "LM": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "LR": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RF": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RM": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RR": [
+     0.0,
+     9.5,
+     -92.6
+    ]
+   },
+   "arm_deg": [
+    0,
+    96.4,
+    -124.7
+   ],
+   "collisions": []
+  },
+  "stand_reach": {
+   "legs_deg": {
+    "LF": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "LM": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "LR": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RF": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RM": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RR": [
+     0.0,
+     9.5,
+     -92.6
+    ]
+   },
+   "arm_deg": [
+    0,
+    9.3,
+    -84.6
+   ],
+   "collisions": []
+  },
+  "stand_dump": {
+   "legs_deg": {
+    "LF": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "LM": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "LR": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RF": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RM": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RR": [
+     0.0,
+     9.5,
+     -92.6
+    ]
+   },
+   "arm_deg": [
+    180,
+    29.5,
+    -34.4
+   ],
+   "collisions": []
+  }
+ },
+ "sweeps": {
+  "coxa_front_mid_converge_20": {
+   "legs_deg": {
+    "LF": [
+     20.0,
+     9.5,
+     -92.6
+    ],
+    "LM": [
+     -20.0,
+     9.5,
+     -92.6
+    ],
+    "LR": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RF": [
+     -20.0,
+     9.5,
+     -92.6
+    ],
+    "RM": [
+     20.0,
+     9.5,
+     -92.6
+    ],
+    "RR": [
+     0.0,
+     9.5,
+     -92.6
+    ]
+   },
+   "collisions": []
+  },
+  "coxa_rear_mid_converge_20": {
+   "legs_deg": {
+    "LF": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "LM": [
+     20.0,
+     9.5,
+     -92.6
+    ],
+    "LR": [
+     -20.0,
+     9.5,
+     -92.6
+    ],
+    "RF": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RM": [
+     -20.0,
+     9.5,
+     -92.6
+    ],
+    "RR": [
+     20.0,
+     9.5,
+     -92.6
+    ]
+   },
+   "collisions": []
+  },
+  "coxa_front_away": {
+   "legs_deg": {
+    "LF": [
+     -30.0,
+     9.5,
+     -92.6
+    ],
+    "LM": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "LR": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RF": [
+     30.0,
+     9.5,
+     -92.6
+    ],
+    "RM": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RR": [
+     0.0,
+     9.5,
+     -92.6
+    ]
+   },
+   "collisions": []
+  },
+  "coxa_rear_toward_bin_20": {
+   "legs_deg": {
+    "LF": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "LM": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "LR": [
+     20.0,
+     9.5,
+     -92.6
+    ],
+    "RF": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RM": [
+     0.0,
+     9.5,
+     -92.6
+    ],
+    "RR": [
+     -20.0,
+     9.5,
+     -92.6
+    ]
+   },
+   "collisions": []
+  },
+  "crouch_H90": {
+   "legs_deg": {
+    "LF": [
+     0.0,
+     29.9,
+     -108.7
+    ],
+    "LM": [
+     0.0,
+     29.9,
+     -108.7
+    ],
+    "LR": [
+     0.0,
+     29.9,
+     -108.7
+    ],
+    "RF": [
+     0.0,
+     29.9,
+     -108.7
+    ],
+    "RM": [
+     0.0,
+     29.9,
+     -108.7
+    ],
+    "RR": [
+     0.0,
+     29.9,
+     -108.7
+    ]
+   },
+   "collisions": []
+  },
+  "tall_H150": {
+   "legs_deg": {
+    "LF": [
+     0.0,
+     -10.9,
+     -72.1
+    ],
+    "LM": [
+     0.0,
+     -10.9,
+     -72.1
+    ],
+    "LR": [
+     0.0,
+     -10.9,
+     -72.1
+    ],
+    "RF": [
+     0.0,
+     -10.9,
+     -72.1
+    ],
+    "RM": [
+     0.0,
+     -10.9,
+     -72.1
+    ],
+    "RR": [
+     0.0,
+     -10.9,
+     -72.1
+    ]
+   },
+   "collisions": []
+  },
+  "swing_lift40_in110": {
+   "legs_deg": {
+    "LF": [
+     0.0,
+     40.2,
+     -132.3
+    ],
+    "LM": [
+     0.0,
+     40.2,
+     -132.3
+    ],
+    "LR": [
+     0.0,
+     40.2,
+     -132.3
+    ],
+    "RF": [
+     0.0,
+     40.2,
+     -132.3
+    ],
+    "RM": [
+     0.0,
+     40.2,
+     -132.3
+    ],
+    "RR": [
+     0.0,
+     40.2,
+     -132.3
+    ]
+   },
+   "collisions": []
+  },
+  "swing_lift40_out190": {
+   "legs_deg": {
+    "LF": [
+     0.0,
+     27.1,
+     -88.6
+    ],
+    "LM": [
+     0.0,
+     27.1,
+     -88.6
+    ],
+    "LR": [
+     0.0,
+     27.1,
+     -88.6
+    ],
+    "RF": [
+     0.0,
+     27.1,
+     -88.6
+    ],
+    "RM": [
+     0.0,
+     27.1,
+     -88.6
+    ],
+    "RR": [
+     0.0,
+     27.1,
+     -88.6
+    ]
+   },
+   "collisions": []
+  },
+  "converge_lifted_20": {
+   "legs_deg": {
+    "LF": [
+     20.0,
+     37.0,
+     -113.2
+    ],
+    "LM": [
+     -20.0,
+     37.0,
+     -113.2
+    ],
+    "LR": [
+     0.0,
+     37.0,
+     -113.2
+    ],
+    "RF": [
+     -20.0,
+     37.0,
+     -113.2
+    ],
+    "RM": [
+     20.0,
+     37.0,
+     -113.2
+    ],
+    "RR": [
+     0.0,
+     37.0,
+     -113.2
+    ]
+   },
+   "collisions": []
+  },
+  "rear_bin_lifted_20": {
+   "legs_deg": {
+    "LF": [
+     0.0,
+     37.0,
+     -113.2
+    ],
+    "LM": [
+     0.0,
+     37.0,
+     -113.2
+    ],
+    "LR": [
+     20.0,
+     37.0,
+     -113.2
+    ],
+    "RF": [
+     0.0,
+     37.0,
+     -113.2
+    ],
+    "RM": [
+     0.0,
+     37.0,
+     -113.2
+    ],
+    "RR": [
+     -20.0,
+     37.0,
+     -113.2
+    ]
+   },
+   "collisions": []
+  },
+  "fold_t2+80_t3-135": {
+   "legs_deg": {
+    "LF": [
+     0.0,
+     80,
+     -135
+    ],
+    "LM": [
+     0.0,
+     80,
+     -135
+    ],
+    "LR": [
+     0.0,
+     80,
+     -135
+    ],
+    "RF": [
+     0.0,
+     80,
+     -135
+    ],
+    "RM": [
+     0.0,
+     80,
+     -135
+    ],
+    "RR": [
+     0.0,
+     80,
+     -135
+    ]
+   },
+   "collisions": []
+  },
+  "fold_t2-45_t3-40": {
+   "legs_deg": {
+    "LF": [
+     0.0,
+     -45,
+     -40
+    ],
+    "LM": [
+     0.0,
+     -45,
+     -40
+    ],
+    "LR": [
+     0.0,
+     -45,
+     -40
+    ],
+    "RF": [
+     0.0,
+     -45,
+     -40
+    ],
+    "RM": [
+     0.0,
+     -45,
+     -40
+    ],
+    "RR": [
+     0.0,
+     -45,
+     -40
+    ]
+   },
+   "collisions": []
+  }
+ },
+ "clearances": {
+  "LR_femur_servo | bin": {
+   "stand_rest": 34.28,
+   "stand_reach": 34.28,
+   "stand_dump": 34.28
+  },
+  "LR_tibia | bin": {
+   "stand_rest": 53.19,
+   "stand_reach": 53.19,
+   "stand_dump": 53.19
+  },
+  "LR_femur | bin": {
+   "stand_rest": 30.02,
+   "stand_reach": 30.02,
+   "stand_dump": 30.02
+  },
+  "LF_coxa_bracket | plate_top": {
+   "stand_rest": 2.0,
+   "stand_reach": 2.0,
+   "stand_dump": 2.0
+  },
+  "LF_coxa_bracket | plate_bottom": {
+   "stand_rest": 2.0,
+   "stand_reach": 2.0,
+   "stand_dump": 2.0
+  },
+  "LM_coxa_bracket | plate_bottom": {
+   "stand_rest": 2.0,
+   "stand_reach": 2.0,
+   "stand_dump": 2.0
+  },
+  "LF_coxa_bracket | battery_tray": {
+   "stand_rest": 32.61,
+   "stand_reach": 32.61,
+   "stand_dump": 32.61
+  },
+  "LF_coxa_bracket | battery": {
+   "stand_rest": 34.0,
+   "stand_reach": 34.0,
+   "stand_dump": 34.0
+  },
+  "turntable | plate_top": {
+   "stand_rest": 2.0,
+   "stand_reach": 2.0,
+   "stand_dump": 2.0
+  },
+  "shoulder_servo | turntable": {
+   "stand_rest": 0.3,
+   "stand_reach": 0.3,
+   "stand_dump": 0.3
+  },
+  "upper_arm | camera": {
+   "stand_rest": 82.91,
+   "stand_reach": 30.03,
+   "stand_dump": 82.91
+  },
+  "forearm | camera": {
+   "stand_rest": 92.69,
+   "stand_reach": 29.91,
+   "stand_dump": 217.77
+  },
+  "claw_body | cam_bracket": {
+   "stand_rest": 64.0,
+   "stand_reach": 77.37,
+   "stand_dump": 291.49
+  },
+  "pi5 | LR_coxa_mount": {
+   "stand_rest": 7.28,
+   "stand_reach": 7.28,
+   "stand_dump": 7.28
+  },
+  "pi5 | esp32": {
+   "stand_rest": 8.3,
+   "stand_reach": 8.3,
+   "stand_dump": 8.3
+  },
+  "turret_servo | imu": {
+   "stand_rest": 2.2,
+   "stand_reach": 2.2,
+   "stand_dump": 2.2
+  },
+  "load_cell | plate_bottom": {
+   "stand_rest": 13.0,
+   "stand_reach": 13.0,
+   "stand_dump": 13.0
+  },
+  "bin | plate_bottom": {
+   "stand_rest": 7.0,
+   "stand_reach": 7.0,
+   "stand_dump": 7.0
+  },
+  "bin | plate_top": {
+   "stand_rest": 8.6,
+   "stand_reach": 8.6,
+   "stand_dump": 8.6
+  },
+  "LF_femur | LF_coxa_bracket": {
+   "stand_rest": 1.0,
+   "stand_reach": 1.0,
+   "stand_dump": 1.0
+  },
+  "LF_tibia | LF_femur": {
+   "stand_rest": 1.0,
+   "stand_reach": 1.0,
+   "stand_dump": 1.0
+  },
+  "LF_tibia | LF_tibia_servo": {
+   "stand_rest": 0.0,
+   "stand_reach": 0.0,
+   "stand_dump": 0.0
+  },
+  "LF_femur | LF_femur_servo": {
+   "stand_rest": 0.0,
+   "stand_reach": 0.0,
+   "stand_dump": 0.0
+  },
+  "LF_femur_servo | LF_coxa_servo": {
+   "stand_rest": 27.4,
+   "stand_reach": 27.4,
+   "stand_dump": 27.4
+  },
+  "battery | plate_bottom": {
+   "stand_rest": 3.0,
+   "stand_reach": 3.0,
+   "stand_dump": 3.0
+  }
+ },
+ "arm_sweeps": {
+  "rest_yaw45": [],
+  "dump_yaw45": [],
+  "rest_yaw90": [],
+  "dump_yaw90": [],
+  "rest_yaw135": [],
+  "dump_yaw135": [],
+  "rest_yaw-45": [],
+  "dump_yaw-45": [],
+  "rest_yaw-90": [],
+  "dump_yaw-90": [],
+  "rest_yaw-135": [],
+  "dump_yaw-135": []
+ },
+ "mass": {
+  "empty": {
+   "mass_g": 3435,
+   "cog": [
+    -3.3,
+    0.0,
+    -1.2
+   ]
+  },
+  "full_500g": {
+   "mass_g": 3935,
+   "cog": [
+    -29.6,
+    0.0,
+    -8.0
+   ]
+  },
+  "bin_volume_l": 1.99,
+  "printed_g": {
+   "plate_top": 94.0,
+   "plate_bottom": 102.4,
+   "servo_mount": 12.7,
+   "coxa_bracket": 27.2,
+   "femur": 24.2,
+   "tibia": 39.0,
+   "foot_tpu": 7.7,
+   "turntable": 18.5,
+   "upper_arm": 33.5,
+   "forearm": 41.8,
+   "claw_body": 13.2,
+   "scoop_jaw_L": 1.5,
+   "scoop_jaw_R": 1.5,
+   "battery_tray": 24.3,
+   "standoff_40": 1.1,
+   "cell_spacer": 6.2,
+   "bin": 166.2,
+   "bin_hanger": 5.2,
+   "chute": 21.0,
+   "chute_post": 2.0,
+   "cam_bracket": 18.6,
+   "chute_servo_mount": 4.7
+  }
+ }
+}

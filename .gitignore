@@ -15,3 +15,8 @@ desktop.ini
 # แบบร่างที่ทีมสร้างเอง ให้อัปขึ้นได้
 !design/*.pdf
 !docs/design/*.pdf
+
+# สื่อที่ทีมสร้างเอง (คลิปอนิเมชั่น ภาพเรนเดอร์ CAD) ให้อัปขึ้นได้
+!docs/media/*.mp4
+!docs/media/*.jpg
+!docs/cad/renders/*.jpg
