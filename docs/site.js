@@ -2,6 +2,11 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
+/* keep Thai compound words on one line (word joiner between their parts) */
+const COMPOUND = ['ส่วน|ใหญ่', 'ปฏิบัติ|งาน', 'เจ้า|หน้าที่', 'หุ่น|ยนต์', 'ติด|ตั้ง', 'กระ|ป๋อ|ง', 'เพิ่ม|ขึ้น', 'พนัก|งาน', 'ถัด|ไป', 'ด้าน|ท้าย', 'ทาง|เดิน', 'ขน|ย้าย', 'ปิด|ผนึก', 'เก็บ|รักษา', 'ใช้|งาน'].map(c => [c.replaceAll('|', ''), c.replaceAll('|', '\u2060')]);
+const texts = document.createTreeWalker($('main'), NodeFilter.SHOW_TEXT);
+while (texts.nextNode()) { const n = texts.currentNode, t = COMPOUND.reduce((v, [a, b]) => v.replaceAll(a, b), n.data); if (t !== n.data) n.data = t; }
+
 /* progress bar and current menu item */
 const links = $$('.bar nav a'), marks = links.map(a => $(a.getAttribute('href')));
 let current = null;
@@ -26,7 +31,7 @@ const films = new IntersectionObserver(es => es.forEach(({ target: v, isIntersec
   else if (!calm.matches && !(v === hero && heroStopped)) v.play().catch(() => {});
 }), { threshold: .35 });
 $$('video[data-auto]').forEach(v => films.observe(v));
-function heroLabel() { heroBtn.textContent = heroStopped ? 'เล่นภาพพื้นหลัง' : 'หยุดภาพพื้นหลัง'; heroBtn.setAttribute('aria-pressed', heroStopped); }
+function heroLabel() { heroBtn.textContent = heroStopped ? 'เล่นภาพเคลื่อนไหว' : 'หยุดภาพเคลื่อนไหว'; heroBtn.setAttribute('aria-pressed', heroStopped); }
 heroBtn.onclick = () => { heroStopped = !heroStopped; heroStopped ? hero.pause() : hero.play().catch(() => {}); heroLabel(); };
 heroLabel();
 
@@ -41,7 +46,7 @@ function track(el, walk, rest, label) {
   for (let t = 0, r = false; t < 180; r = !r) {
     const n = Math.min(r ? rest : walk, 180 - t), i = document.createElement('i');
     i.style.flex = `${n} 0 0`; if (r) i.className = 'c';
-    i.textContent = r ? label : 'เดิน'; el.append(i); t += n;
+    i.textContent = r ? label : 'ทำงาน'; el.append(i); t += n;
   }
 }
 track($('#t1'), 25, 75, 'ชาร์จ'); track($('#t2'), 25, 5, '');
@@ -49,7 +54,7 @@ track($('#t1'), 25, 75, 'ชาร์จ'); track($('#t2'), 25, 5, '');
 /* 3D viewer on demand */
 $('#v3d').onclick = () => {
   const b = $('#viewer'), f = document.createElement('iframe');
-  f.src = 'crab3d/index.html'; f.title = 'โมเดล 3 มิติของหุ่นยนต์ปู'; f.allow = 'fullscreen';
+  f.src = 'crab3d/index.html'; f.title = 'แบบจำลองสามมิติของหุ่นยนต์ CPT-01'; f.allow = 'fullscreen';
   b.classList.add('on'); b.replaceChildren(f);
 };
 
@@ -61,7 +66,7 @@ $('#v3d').onclick = () => {
   const RED = [[250, 520], [420, 520], [440, 430], [560, 420], [668, 392], [700, 300], [660, 215], [560, 175], [482, 178], [385, 170], [360, 90], [110, 100], HOME];
   const TREES = [[250, 210, 40], [330, 425, 36], [770, 185, 42], [820, 430, 38], [640, 505, 34], [930, 540, 40], [180, 330, 30]];
   const COL = { r: '#ffc21a', g: '#2467bd', h: '#c9281a', l: '#6a45c9', w: '#ff6a13' };
-  const SAY = { r: 'พบขวดพลาสติก เก็บลงถุงเหลือง', g: 'พบซองขนม เก็บลงถุงน้ำเงิน', h: 'พบขยะอันตราย ปักหมุดไว้ก่อน', l: 'พบของที่อาจมีคนทำหาย แจ้งผู้ดูแล', w: 'ชิ้นใหญ่เกินไป บันทึกไว้รอบถัดไป' };
+  const SAY = { r: 'พบขวดพลาสติก จัดเก็บลงถุงสีเหลือง', g: 'พบซองขนม จัดเก็บลงถุงสีน้ำเงิน', h: 'พบขยะอันตราย บันทึกตำแหน่ง', l: 'พบทรัพย์สินที่อาจสูญหาย แจ้งเจ้าหน้าที่', w: 'ขยะมีขนาดใหญ่เกินกำหนด บันทึกตำแหน่ง' };
   const ITEMS = [['g', 128, 300], ['r', 190, 118], ['h', 470, 196], ['w', 520, 128], ['g', 690, 66], ['r', 900, 200], ['l', 790, 322], ['h', 660, 375], ['g', 560, 446], ['r', 452, 490], ['l', 330, 545], ['r', 200, 498]];
   let s, on = false, last = 0, seen = false, touched = false;
   const say = t => { const e = $('#sst'); if (e.textContent !== t) e.textContent = t; };
@@ -76,7 +81,7 @@ $('#v3d').onclick = () => {
     s.person = 925 + 70 * Math.cos(s.t * .42);
     if (s.wait > 0) { s.wait -= dt; if (s.wait <= 0 && s.then) { const f = s.then; s.then = null; f(); } return; }
     const near = Math.hypot(s.person - s.x, 255 - s.y) < 52 && Math.abs(s.person - s.x) > 6;
-    if (near) { say('มีคนอยู่ใกล้ หยุดรอ'); return; }
+    if (near) { say('ตรวจพบบุคคลอยู่ใกล้ หยุดชั่วคราว'); return; }
     let goal = s.path[s.i], pick = null;
     for (const o of s.items) {
       const d = Math.hypot(o.x - s.x, o.y - s.y);
@@ -84,12 +89,12 @@ $('#v3d').onclick = () => {
         if (o.k === 'r' || o.k === 'g') { pick = o; break; }
         o.st = 1; s.n[o.k]++; count(); say(SAY[o.k]); pause(1.3); return;
       }
-      if (s.red && o.k === 'h' && o.st === 1 && d < 48) { say('เก็บลงถุงแดง ไม่ปนกับขยะอื่น'); pause(1, () => { o.st = 2; }); return; }
+      if (s.red && o.k === 'h' && o.st === 1 && d < 48) { say('จัดเก็บขยะอันตรายลงถุงสีแดง'); pause(1, () => { o.st = 2; }); return; }
     }
     if (pick) {
       if (Math.hypot(pick.x - s.x, pick.y - s.y) < 34) { say(SAY[pick.k]); pause(.9, () => { pick.st = 2; s.n[pick.k]++; count(); }); return; }
       goal = [pick.x, pick.y];
-    } else say(s.red ? 'รอบพิเศษ เดินไปตามหมุดอันตราย' : 'เดินสำรวจตามแผนที่');
+    } else say(s.red ? 'รอบเฉพาะ เดินไปยังตำแหน่งขยะอันตราย' : 'สำรวจพื้นที่ตามแผนที่');
     const dx = goal[0] - s.x, dy = goal[1] - s.y, d = Math.hypot(dx, dy), v = 118 * dt;
     let da = Math.atan2(dy, dx) - s.a; da = Math.atan2(Math.sin(da), Math.cos(da));
     s.a += Math.max(-5 * dt, Math.min(5 * dt, da));
@@ -102,8 +107,8 @@ $('#v3d').onclick = () => {
     if (!q || Math.hypot(q[0] - s.x, q[1] - s.y) > 9) s.trail.push([s.x, s.y]);
   }
   function arrive() {
-    if (!s.red) { say('กลับถึงสถานี แยกถุงลงช่อง แล้วเปลี่ยนเป็นถุงแดง'); s.drop = 1; pause(2.6, () => { s.red = true; s.path = RED; s.i = 0; s.trail = []; }); s.i = 0; }
-    else { say('ส่งถุงแดงเข้าตู้ล็อก แจ้งผู้ดูแลมาเปิด จบรอบ'); s.drop = 2; s.i = 0; pause(5, reset); }
+    if (!s.red) { say('กลับถึงสถานี ส่งถุงแยกตามประเภท และเปลี่ยนเป็นถุงสีแดง'); s.drop = 1; pause(2.6, () => { s.red = true; s.path = RED; s.i = 0; s.trail = []; }); s.i = 0; }
+    else { say('ส่งถุงสีแดงเข้าตู้ขยะอันตราย แจ้งเจ้าหน้าที่ สิ้นสุดการปฏิบัติงาน'); s.drop = 2; s.i = 0; pause(5, reset); }
   }
   const disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
   const box = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
@@ -139,7 +144,7 @@ $('#v3d').onclick = () => {
     g.rotate(s.a + Math.PI / 2 + Math.sin(s.t * 11) * (on && s.wait <= 0 ? .035 : 0)); if (bot.complete && bot.naturalWidth) g.drawImage(bot, -35, -34, 70, 67.4); else disc(0, 0, 24, '#ff6a13'); g.restore();
   }
   function loop(t) { if (!on || !seen) { last = 0; return; } const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t; step(dt); draw(); requestAnimationFrame(loop); }
-  function set(v) { on = v; $('#sp').textContent = on ? 'หยุดชั่วคราว' : 'เล่นต่อ'; if (on && seen) { last = 0; requestAnimationFrame(loop); } }
+  function set(v) { on = v; $('#sp').textContent = on ? 'หยุดชั่วคราว' : 'ดำเนินการต่อ'; if (on && seen) { last = 0; requestAnimationFrame(loop); } }
   function fit() { const w = Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)); if (w && Math.abs(w - cv.width) > 2) { cv.width = w; cv.height = Math.round(w * H / W); } draw(); }
   $('#sp').onclick = () => { touched = true; set(!on); };
   $('#sr').onclick = () => { touched = true; reset(); draw(); if (!on) set(true); };
@@ -159,25 +164,25 @@ $('#v3d').onclick = () => {
   };
   const form = $('#lform'), out = $('#lout'), sim = $('#lsim'), kind = $('#lk'), place = $('#lp'), file = $('#lu'), name = $('#ln');
   let url = null, post = null;
-  file.onchange = () => { if (url) URL.revokeObjectURL(url); const f = file.files[0]; url = f && f.type.startsWith('image/') ? URL.createObjectURL(f) : null; name.textContent = url ? f.name : 'เลือกรูป (ไม่บังคับ)'; };
+  file.onchange = () => { if (url) URL.revokeObjectURL(url); const f = file.files[0]; url = f && f.type.startsWith('image/') ? URL.createObjectURL(f) : null; name.textContent = url ? f.name : 'เลือกภาพ (ไม่บังคับ)'; };
   function note(pic, title, text, hit) {
     const d = document.createElement('div'); d.className = 'nt' + (hit ? ' hit' : '');
-    if (pic.startsWith('<svg')) d.innerHTML = pic; else { const i = new Image(); i.src = pic; i.alt = 'รูปที่ส่งมา'; d.append(i); }
+    if (pic.startsWith('<svg')) d.innerHTML = pic; else { const i = new Image(); i.src = pic; i.alt = 'ภาพที่ส่งมา'; d.append(i); }
     const p = document.createElement('div'), b = document.createElement('b'), t = document.createElement('div');
     b.textContent = title; t.textContent = text; p.append(b, t); d.append(p); return [d, p, t];
   }
   form.onsubmit = e => {
     e.preventDefault();
     post = { k: kind.value, label: kind.selectedOptions[0].text, place: place.value };
-    out.replaceChildren(note(url || ART[post.k], 'ประกาศใหม่: ' + post.label, 'บริเวณที่หาย ' + post.place)[0]);
+    out.replaceChildren(note(url || ART[post.k], 'รายการแจ้งใหม่: ' + post.label, 'บริเวณที่สูญหาย: ' + post.place)[0]);
     sim.disabled = false;
   };
   sim.onclick = () => {
     if (!post) return;
     sim.disabled = true;
-    const [d, p, t] = note(ART[post.k], 'พบของที่คล้ายกับประกาศ', `${post.label} ใกล้${post.place} ปักหมุดในแผนที่แล้ว`, true), b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn dark'; b.textContent = 'ไปเก็บแล้ว';
-    b.onclick = () => { b.remove(); t.textContent = 'เก็บไว้ในตู้ของหาย ระบบแจ้งเจ้าของให้มายืนยันรายละเอียด'; sim.disabled = false; };
+    const [d, p, t] = note(ART[post.k], 'ตรวจพบสิ่งของที่มีลักษณะใกล้เคียง', `${post.label} บริเวณ${post.place} บันทึกตำแหน่งลงในแผนที่แล้ว`, true), b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn dark'; b.textContent = 'จัดเก็บแล้ว';
+    b.onclick = () => { b.remove(); t.textContent = 'เก็บรักษาไว้ในตู้ทรัพย์สินสูญหาย และแจ้งเจ้าของให้มายืนยันรายละเอียด'; sim.disabled = false; };
     p.append(b); out.append(d);
   };
 })();

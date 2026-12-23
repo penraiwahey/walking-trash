@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hexapod หุ่นยนต์เก็บขยะอัจฉริยะ</title>
-<meta name="description" content="แนวคิดหุ่นยนต์ปูหกขา เก็บและแยกขยะ จำตำแหน่งขยะอันตราย และทำงานร่วมกับสถานี">
+<meta name="description" content="หุ่นยนต์หกขารุ่น CPT-01 สำหรับจัดเก็บและคัดแยกขยะ บันทึกตำแหน่งขยะอันตราย และปฏิบัติงานร่วมกับสถานีควบคุม">
 <meta property="og:title" content="Hexapod หุ่นยนต์เก็บขยะอัจฉริยะ">
-<meta property="og:description" content="แนวคิดหุ่นยนต์ปูหกขา เก็บและแยกขยะ จำตำแหน่งขยะอันตราย และทำงานร่วมกับสถานี">
+<meta property="og:description" content="หุ่นยนต์หกขารุ่น CPT-01 สำหรับจัดเก็บและคัดแยกขยะ บันทึกตำแหน่งขยะอันตราย และปฏิบัติงานร่วมกับสถานีควบคุม">
 <meta property="og:image" content="img/poster-hero.jpg">
 <meta name="theme-color" content="#1a1410">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 2h14l7 14-7 14H9L2 16z' fill='%23ff6a13'/%3E%3Cpath d='M8 13l7 4H9zM24 13l-7 4h6z' fill='%231a1410'/%3E%3C/svg%3E">
@@ -14,11 +14,11 @@
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<a class="skip" href="#problem">ข้ามไปเนื้อหา</a>
+<a class="skip" href="#problem">ข้ามไปยังเนื้อหา</a>
 <header class="bar">
   <a class="brand" href="#top">Hexapod</a>
   <nav aria-label="หัวข้อ">
-    <a href="#problem">ปัญหา</a><a href="#design">การออกแบบ</a><a href="#work">การทำงาน</a><a href="#station">สถานี</a><a href="#lost">ของหาย</a><a href="#flow">ผังงาน</a><a href="#next">พัฒนาต่อ</a>
+    <a href="#problem">ปัญหา</a><a href="#design">การออกแบบ</a><a href="#work">การทำงาน</a><a href="#station">สถานี</a><a href="#lost">ทรัพย์สินสูญหาย</a><a href="#flow">ผังงาน</a><a href="#next">การพัฒนา</a>
   </nav>
   <i class="prog" aria-hidden="true"></i>
 </header>
@@ -28,103 +28,105 @@
   <video class="bgv" muted loop playsinline preload="metadata" poster="img/poster-hero.jpg" data-auto aria-hidden="true" tabindex="-1"><source src="media/hero-loop.mp4" type="video/mp4"></video>
   <div class="in">
     <h1>Hexapod<span>หุ่นยนต์เก็บขยะอัจฉริยะ</span></h1>
-    <p>หุ่นยนต์ปูหกขา เดินหาขยะ แยกลงถุง และนำกลับไปส่งที่สถานี</p>
-    <div class="btns"><a class="btn" href="#work">ดูการทำงาน</a><button class="btn line" type="button" id="bgp" aria-pressed="false">หยุดภาพพื้นหลัง</button></div>
+    <p>หุ่นยนต์หกขารุ่น CPT-01 สำรวจพื้นที่ จัดเก็บและคัดแยกขยะ แล้วนำส่งที่สถานีควบคุม</p>
+    <div class="btns"><a class="btn" href="#work">ชมการทำงาน</a><button class="btn line" type="button" id="bgp" aria-pressed="false">หยุดภาพเคลื่อนไหว</button></div>
   </div>
 </section>
 
 <section class="ink" id="problem" data-p="litter">
   <div class="in">
-    <h2>ขยะเพิ่มขึ้น แต่ขยะอันตรายส่วนใหญ่ยังไม่ได้กำจัดอย่างถูกวิธี</h2>
+    <h2>ปริมาณขยะเพิ่มขึ้น และขยะอันตรายส่วนใหญ่ยังไม่ได้รับการกำจัดอย่างถูกวิธี</h2>
     <div class="mosaic">
-      <figure class="m1"><img src="img/photo-bin.jpg" alt="ถังขยะริมถนนถูกเผาและล้ม มีถุงขยะและจอคอมพิวเตอร์เก่ากองบนทางเท้า" width="1024" height="768"><figcaption>ขยะล้นถัง มีจอภาพเก่าปนอยู่ <a href="https://www.flickr.com/photos/theedinburghblog/508178504">Edinburgh Blog</a></figcaption></figure>
-      <figure class="m2"><img src="img/photo-river.jpg" alt="ขวดพลาสติกจำนวนมากค้างอยู่ริมตลิ่ง" width="683" height="1024"><figcaption>ขวดพลาสติกริมแม่น้ำ <a href="https://www.flickr.com/photos/horiavarlan/4290848934">Horia Varlan</a></figcaption></figure>
-      <figure class="m3"><img src="img/photo-sidewalk.jpg" alt="เศษกระดาษและบรรจุภัณฑ์กระจายบนทางเท้า" width="1024" height="728" loading="lazy"><figcaption>ขยะชิ้นเล็กบนทางเท้า <a href="https://www.flickr.com/photos/chrstphre/3206027918">chrstphre campbell</a></figcaption></figure>
-      <figure class="m4"><img src="img/photo-ewaste.jpg" alt="ซากเครื่องใช้ไฟฟ้าและเศษวัสดุกองข้างบ้าน" width="1024" height="768" loading="lazy"><figcaption>ซากเครื่องใช้ไฟฟ้าข้างบ้าน <a href="https://www.flickr.com/photos/plutor/3509371657">Logan Ingalls</a></figcaption></figure>
+      <figure class="m1"><img src="img/photo-bin.jpg" alt="ถังขยะริมถนนที่ถูกเพลิงไหม้ มีถุงขยะและจอคอมพิวเตอร์เก่ากองอยู่บนทางเท้า" width="1024" height="768"><figcaption>ขยะล้นภาชนะรองรับ และมีขยะอิเล็กทรอนิกส์ปะปน <a href="https://www.flickr.com/photos/theedinburghblog/508178504">Edinburgh Blog</a></figcaption></figure>
+      <figure class="m2"><img src="img/photo-river.jpg" alt="ขวดพลาสติกจำนวนมากค้างอยู่ริมตลิ่ง" width="683" height="1024"><figcaption>ขวดพลาสติกสะสมริมแม่น้ำ <a href="https://www.flickr.com/photos/horiavarlan/4290848934">Horia Varlan</a></figcaption></figure>
+      <figure class="m3"><img src="img/photo-sidewalk.jpg" alt="เศษกระดาษและบรรจุภัณฑ์กระจายบนทางเท้า" width="1024" height="728" loading="lazy"><figcaption>ขยะขนาดเล็กบนทางเท้า <a href="https://www.flickr.com/photos/chrstphre/3206027918">chrstphre campbell</a></figcaption></figure>
+      <figure class="m4"><img src="img/photo-ewaste.jpg" alt="ซากเครื่องใช้ไฟฟ้าและเศษวัสดุกองข้างบ้าน" width="1024" height="768" loading="lazy"><figcaption>ซากเครื่องใช้ไฟฟ้าข้างที่พักอาศัย <a href="https://www.flickr.com/photos/plutor/3509371657">Logan Ingalls</a></figcaption></figure>
     </div>
     <dl class="nums">
-      <div><dt>ขยะมูลฝอยในไทย ปี 2568 (ปีก่อน 27.20)</dt><dd>27.76 <small>ล้านตัน</small></dd></div>
-      <div><dt>ขยะอันตรายจากชุมชน</dt><dd>1.08 <small>ล้านตัน</small></dd></div>
-      <div><dt>ส่วนที่กำจัดอย่างถูกต้อง</dt><dd>ราว 3%</dd></div>
+      <div><dt>ขยะมูลฝอยในประเทศไทย พ.ศ. 2568 (พ.ศ. 2567: 27.20)</dt><dd>27.76 <small>ล้านตัน</small></dd></div>
+      <div><dt>ของเสียอันตรายจากชุมชน</dt><dd>1.08 <small>ล้านตัน</small></dd></div>
+      <div><dt>ส่วนที่ได้รับการกำจัดอย่างถูกต้อง</dt><dd>ร้อยละ 3 <small>โดยประมาณ</small></dd></div>
     </dl>
-    <p class="src">ข้อมูลกรมควบคุมมลพิษ รายงานโดย <a href="https://www.pptvhd36.com/news/%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%84%E0%B8%A1/280119">PPTV</a> ร้อยละคำนวณจากขยะอันตรายที่กำจัดถูกต้อง 33,700 ตัน ภาพถ่ายใช้ประกอบปัญหาและถ่ายในต่างประเทศ</p>
+    <p class="src">ที่มา: กรมควบคุมมลพิษ อ้างถึงใน <a href="https://www.pptvhd36.com/news/%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%84%E0%B8%A1/280119">PPTV</a> ค่าร้อยละคำนวณจากปริมาณที่ได้รับการกำจัดอย่างถูกต้อง 33,700 ตัน ภาพถ่ายใช้เพื่อประกอบคำอธิบาย และบันทึกในต่างประเทศ</p>
   </div>
 </section>
 
 <section class="red" id="worker" data-p="stripe">
   <div class="in two">
     <div>
-      <h2>คนเก็บขยะต้องเสี่ยงกับสิ่งที่มองไม่เห็นในกอง</h2>
+      <h2>ความเสี่ยงในการปฏิบัติงานของพนักงานเก็บขยะ</h2>
       <ul class="plain">
-        <li><b>ของมีคมและเข็ม</b> ซ่อนอยู่ในถุง บาดหรือตำมือได้</li>
-        <li><b>แบตเตอรี่และสารเคมี</b> รั่ว ไหม้ หรือมีไอพิษ</li>
-        <li><b>ก้มและยกซ้ำทั้งวัน</b> กลางแดด ริมถนน</li>
-        <li><b>แยกขยะด้วยมือ</b> ช้า และเก็บเสร็จไม่นานก็มีขยะใหม่</li>
+        <li><b>วัตถุมีคมและเข็มฉีดยา</b> อาจทำให้เกิดบาดแผลและการติดเชื้อ</li>
+        <li><b>แบตเตอรี่และสารเคมี</b> อาจรั่วไหล ลุกไหม้ หรือปล่อยไอพิษ</li>
+        <li><b>การก้มและยกซ้ำ</b> ส่งผลต่อกล้ามเนื้อและกระดูก</li>
+        <li><b>การคัดแยกด้วยมือ</b> ใช้เวลามาก และต้องทำซ้ำเมื่อมีขยะใหม่</li>
       </ul>
-      <p class="big"><b>36.8%</b> ของคนเก็บขยะในงานวิจัยบาดเจ็บจากการทำงาน</p>
-      <p class="src">ค่ารวมจากงานวิจัย 23 ชิ้น 8,138 คน <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11483865/">Frontiers in Public Health, 2024</a></p>
+      <p class="big"><b>ร้อยละ 36.8</b> ของพนักงานเก็บขยะในงานวิจัยเคยได้รับบาดเจ็บจากการทำงาน</p>
+      <p class="src">ค่าประมาณรวมจากงานวิจัย 23 ฉบับ กลุ่มตัวอย่าง 8,138 คน ที่มา: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11483865/">Frontiers in Public Health, 2024</a></p>
     </div>
     <div class="stack">
       <figure><img src="img/photo-sweeper.jpg" alt="พนักงานกวาดถนนสวมหมวกสานและหน้ากากผ้า ข้างถุงขยะใบใหญ่" width="1024" height="865" loading="lazy"><figcaption>พนักงานกวาดถนน <a href="https://www.flickr.com/photos/jamescridland/3362630911">James Cridland</a></figcaption></figure>
-      <figure><img src="img/photo-sorting.jpg" alt="คนสวมถุงมือกำลังคัดแยกขยะด้วยมือที่บ่อขยะ" width="1024" height="342" loading="lazy"><figcaption>คัดแยกด้วยมือที่บ่อขยะ <a href="https://www.flickr.com/photos/agenciasenado/15487729280">Senado Federal</a></figcaption></figure>
-      <figure><img src="img/photo-syringe.jpg" alt="เข็มฉีดยาที่ไม่ได้ปิดปลอก" width="720" height="500" loading="lazy"><figcaption>เข็มที่ไม่ได้ปิดปลอก <a href="https://www.flickr.com/photos/sooperkuh/4572048565">Ralph Aichinger</a></figcaption></figure>
+      <figure><img src="img/photo-sorting.jpg" alt="ผู้ปฏิบัติงานสวมถุงมือคัดแยกขยะด้วยมือ ณ สถานที่ทิ้งขยะ" width="1024" height="342" loading="lazy"><figcaption>การคัดแยกด้วยมือ ณ สถานที่ทิ้งขยะ <a href="https://www.flickr.com/photos/agenciasenado/15487729280">Senado Federal</a></figcaption></figure>
+      <figure><img src="img/photo-syringe.jpg" alt="เข็มฉีดยาที่ไม่ได้สวมปลอก" width="720" height="500" loading="lazy"><figcaption>เข็มฉีดยาที่ไม่ได้สวมปลอก <a href="https://www.flickr.com/photos/sooperkuh/4572048565">Ralph Aichinger</a></figcaption></figure>
     </div>
   </div>
 </section>
 
 <section class="orange" id="answer" data-p="hex">
   <div class="in">
-    <h2>ให้หุ่นยนต์เดินเก็บ คนดูแลสถานี</h2>
+    <h2>แนวทางแก้ไขปัญหาด้วยหุ่นยนต์</h2>
     <table class="swap">
-      <thead><tr><th scope="col">ปัญหาเดิม</th><th scope="col">เมื่อมีหุ่นยนต์</th></tr></thead>
+      <thead><tr><th scope="col">ปัญหา</th><th scope="col">แนวทางแก้ไข</th></tr></thead>
       <tbody>
-        <tr><td>เจอของอันตรายตอนใช้มือคุ้ย</td><td>กล้องจำแนกก่อนหยิบ ของอันตรายไม่ปนกับถุงอื่น</td></tr>
-        <tr><td>ก้มหยิบทีละชิ้นทั้งวัน</td><td>หุ่นยนต์เก็บชิ้นเล็ก คนยกเฉพาะถุงที่ปิดแล้ว</td></tr>
-        <tr><td>เก็บเสร็จไม่นานก็สกปรกอีก</td><td>ออกเดินซ้ำได้หลายรอบตามเวลาที่ตั้ง</td></tr>
-        <tr><td>ไม่รู้ว่าจุดใดมีขยะบ่อย</td><td>ทุกชิ้นที่พบถูกบันทึกลงแผนที่</td></tr>
+        <tr><td>พนักงานสัมผัสขยะอันตรายโดยตรง</td><td>จำแนกประเภทด้วยกล้องก่อนจัดเก็บ และแยกขยะอันตรายออกจากขยะอื่น</td></tr>
+        <tr><td>พนักงานต้องก้มเก็บขยะซ้ำเป็นเวลานาน</td><td>หุ่นยนต์จัดเก็บขยะขนาดเล็ก พนักงานขนย้ายเฉพาะถุงที่ปิดผนึกแล้ว</td></tr>
+        <tr><td>ความสะอาดคงอยู่ได้ไม่นาน</td><td>ปฏิบัติงานซ้ำได้หลายรอบตามเวลาที่กำหนด</td></tr>
+        <tr><td>ขาดข้อมูลบริเวณที่พบขยะบ่อย</td><td>บันทึกตำแหน่งขยะที่ตรวจพบลงในแผนที่</td></tr>
       </tbody>
     </table>
-    <h3>ดูแลพื้นที่ได้ต่อเนื่องแค่ไหนใน 3 ชั่วโมง</h3>
+    <h3>ระยะเวลาปฏิบัติงานภายใน 3 ชั่วโมง</h3>
     <div class="shift">
-      <div class="row"><p>เสียบชาร์จที่สถานี</p><div class="track" id="t1" role="img" aria-label="เดิน 25 นาที ชาร์จ 75 นาที สลับกัน รวมเวลาเดิน 50 นาทีใน 3 ชั่วโมง"></div><b>เดิน 50 นาที</b></div>
-      <div class="row"><p>ถอดเปลี่ยนแบตเตอรี่</p><div class="track" id="t2" role="img" aria-label="เดิน 25 นาที เปลี่ยนแบตเตอรี่ 5 นาที สลับกัน รวมเวลาเดิน 150 นาทีใน 3 ชั่วโมง"></div><b>เดิน 150 นาที</b></div>
+      <div class="row"><p>ชาร์จที่สถานี</p><div class="track" id="t1" role="img" aria-label="เดิน 25 นาที ชาร์จ 75 นาที สลับกัน รวมเวลาเดิน 50 นาทีใน 3 ชั่วโมง"></div><b>50 นาที</b></div>
+      <div class="row"><p>เปลี่ยนแบตเตอรี่</p><div class="track" id="t2" role="img" aria-label="เดิน 25 นาที เปลี่ยนแบตเตอรี่ 5 นาที สลับกัน รวมเวลาเดิน 150 นาทีใน 3 ชั่วโมง"></div><b>150 นาที</b></div>
     </div>
-    <p class="src">ค่าจากการคำนวณ เดินได้ราว 22–30 นาทีต่อก้อน ชาร์จราว 75 นาที ต้องมีแบตเตอรี่หมุนเวียน 4 ก้อน เวลาเปลี่ยน 5 นาทีเป็นค่าประมาณ</p>
+    <p class="src">ค่าจากการคำนวณ แบตเตอรี่หนึ่งชุดใช้งานได้ประมาณ 22–30 นาที และใช้เวลาชาร์จประมาณ 75 นาที การเปลี่ยนแบตเตอรี่ต้องใช้แบตเตอรี่หมุนเวียน 4 ชุด โดยประมาณเวลาเปลี่ยนครั้งละ 5 นาที</p>
   </div>
 </section>
 
 <section class="amber" id="design" data-p="web">
   <div class="in">
-    <h2>เราเริ่มจากแมงมุม</h2>
-    <p class="lead">ขาหกข้างเดินข้ามพื้นไม่เรียบได้ดี แต่ถังที่วางบนหลังเล็กเกินไป และแขนต้องยกขยะข้ามตัวไปทิ้งด้านท้าย</p>
+    <h2>SPT-01 หุ่นยนต์ต้นแบบแมงมุม</h2>
+    <p class="full-name">Spider Picking Trash 01</p>
+    <p class="lead">การออกแบบระยะแรกได้แนวคิดจากแมงมุม โดยใช้ขาหกข้างเพื่อเคลื่อนที่บนพื้นผิวไม่เรียบ และติดตั้งถังเก็บขยะไว้บนลำตัว</p>
     <div class="pair">
-      <figure class="photo"><img src="img/photo-spider.jpg" alt="แมงมุมทารันทูล่าขาส้มดำ" width="1024" height="681" loading="lazy"><figcaption>ทารันทูล่า <a href="https://www.flickr.com/photos/32547150@N00/756539463">steve lodefink</a></figcaption></figure>
-      <figure class="robot"><img src="img/spider-robot.webp" alt="หุ่นยนต์แมงมุมรุ่นแรก มีแขนเดียวและถังเล็กบนหลัง" width="720" height="496" loading="lazy"><figcaption>หุ่นยนต์รุ่นแมงมุม</figcaption></figure>
+      <figure class="photo"><img src="img/photo-spider.jpg" alt="แมงมุมทารันทูลา ขามีสีส้มสลับดำ" width="1024" height="681" loading="lazy"><figcaption>แมงมุมทารันทูลา <a href="https://www.flickr.com/photos/32547150@N00/756539463">steve lodefink</a></figcaption></figure>
+      <figure class="robot"><img src="img/spider-robot.webp" alt="หุ่นยนต์ SPT-01 มีแขนหนึ่งข้างและถังเก็บขยะบนลำตัว" width="720" height="496" loading="lazy"><figcaption>หุ่นยนต์ SPT-01</figcaption></figure>
     </div>
     <div class="verdict">
-      <p><b>สิ่งที่ไม่ผ่าน</b> ถังจุเพียง 2 ลิตร เต็มเร็ว และเทขยะออกยาก</p>
-      <p><b>สิ่งที่ยังใช้ได้</b> ตัวเตี้ยและแคบกว่า จึงอาจเหมาะกับใต้ม้านั่ง ซอกตึก และทางแคบ</p>
+      <p><b>ข้อจำกัด</b> ถังมีความจุเพียง 2 ลิตร และแขนต้องยกขยะข้ามลำตัวไปยังถังด้านท้าย</p>
+      <p><b>ข้อดี</b> ลำตัวมีขนาดเล็ก จึงอาจเหมาะสำหรับพื้นที่แคบ เช่น ใต้ม้านั่งและช่องว่างระหว่างอาคาร</p>
     </div>
-    <p><a class="btn dark" href="spider.html">ดูเว็บและแบบของรุ่นแมงมุม</a></p>
+    <p><a class="btn dark" href="spider.html">ข้อมูลหุ่นยนต์ SPT-01</a></p>
   </div>
 </section>
 
 <section class="aqua" id="crab" data-p="wave">
   <div class="in">
-    <h2>แล้วเปลี่ยนเป็นปู ให้ทั้งตัวเป็นถังขยะ</h2>
-    <p class="lead">กระดองปูกว้างและแบน จึงใช้เป็นที่เก็บถุงได้ทั้งตัว ก้ามสองข้างอยู่หน้าปาก หนีบข้างหนึ่ง เขี่ยข้างหนึ่ง เหมือนปูกำลังกินอาหาร</p>
+    <h2>CPT-01 หุ่นยนต์ต้นแบบปู</h2>
+    <p class="full-name">Crab Picking Trash 01</p>
+    <p class="lead">กระดองปูมีลักษณะกว้างและแบน จึงนำมาประยุกต์ให้ลำตัวทำหน้าที่เป็นถังเก็บขยะ แขนสองข้างทำงานร่วมกันบริเวณช่องรับขยะ โดยข้างหนึ่งใช้หนีบและอีกข้างหนึ่งใช้กวาด คล้ายการกินอาหารของปู</p>
     <div class="pair">
       <figure class="photo"><img src="img/photo-crab.jpg" alt="ปูแซลลี ไลต์ฟุต กระดองสีส้มบนหินสีดำ" width="1024" height="683" loading="lazy"><figcaption>ปูแซลลี ไลต์ฟุต <a href="https://www.flickr.com/photos/vsmithuk/4806866122">Vince Smith</a></figcaption></figure>
-      <figure class="robot"><img src="img/crab-front.webp" alt="หุ่นยนต์ปูมองจากด้านหน้า เห็นตาคมสองข้าง ปากรับขยะ และแขนสองแบบ" width="1400" height="850" loading="lazy"><figcaption>หุ่นยนต์รุ่นปู</figcaption></figure>
+      <figure class="robot"><img src="img/crab-front.webp" alt="หุ่นยนต์ CPT-01 มองจากด้านหน้า แสดงกล้อง ช่องรับขยะ และแขนสองประเภท" width="1400" height="850" loading="lazy"><figcaption>หุ่นยนต์ CPT-01</figcaption></figure>
     </div>
     <div class="tw"><table class="spec">
-      <thead><tr><th></th><th scope="col">แมงมุม</th><th scope="col">ปู</th></tr></thead>
+      <thead><tr><th scope="col">รายการ</th><th scope="col">SPT-01</th><th scope="col">CPT-01</th></tr></thead>
       <tbody>
         <tr><th scope="row">ความจุ</th><td>2 ลิตร</td><td><b>11.5 ลิตร</b></td></tr>
         <tr><th scope="row">ขนาด</th><td>52 × 51 × 31 ซม.</td><td>68 × 71 × 40 ซม.</td></tr>
         <tr><th scope="row">น้ำหนัก</th><td>3.4 กก.</td><td>6.3 กก.</td></tr>
-        <tr><th scope="row">นำขยะออก</th><td>เทจากถัง</td><td>ปล่อยเป็นถุงที่ปิดแล้ว</td></tr>
-        <tr><th scope="row">เหมาะกับ</th><td>ที่แคบ</td><td>สวน ลาน ทางเดิน</td></tr>
+        <tr><th scope="row">การนำขยะออก</th><td>เทจากถัง</td><td>ปล่อยถุงที่ปิดผนึกแล้ว</td></tr>
+        <tr><th scope="row">พื้นที่ใช้งาน</th><td>พื้นที่แคบ</td><td>สวน ลาน และทางเดิน</td></tr>
       </tbody>
     </table></div>
   </div>
@@ -132,47 +134,47 @@
 
 <section class="cream" id="parts" data-p="circuit">
   <div class="in">
-    <h2>ภายในตัวหุ่นยนต์</h2>
+    <h2>ส่วนประกอบของหุ่นยนต์ CPT-01</h2>
     <div class="hot">
-      <div class="pic" data-spots="45,6|50,24|65,38|69,74|85,70|63,66|28,37|40,82"><img src="img/crab-parts.webp" alt="ภาพแยกชิ้นส่วนของหุ่นยนต์ปู" width="1300" height="1069" loading="lazy"></div>
+      <div class="pic" data-spots="45,6|50,24|65,38|69,74|85,70|63,66|28,37|40,82"><img src="img/crab-parts.webp" alt="ภาพแยกชิ้นส่วนของหุ่นยนต์ CPT-01" width="1300" height="1069" loading="lazy"></div>
       <ol>
-        <li><b>ฝาบน</b> เปิดหยิบถุงด้วยมือได้ มีแถบไฟบอกสถานะ</li>
-        <li><b>ช่องใส่ถุง</b> พื้นเรียบ ถุงเลื่อนออกด้านท้ายได้</li>
-        <li><b>กล้องและตา</b> ไฟรอบตาบอกว่ากำลังทำอะไร</li>
-        <li><b>แขนหนีบ</b> คีบกระป๋อง ขวด แก้ว</li>
-        <li><b>แขนคราด</b> เขี่ยชิ้นเล็กเข้าปาก</li>
-        <li><b>ปากรับขยะ</b> มีแผ่นลาดให้ขยะไถลเข้า</li>
-        <li><b>ประตูท้าย</b> ปล่อยถุงที่เต็มแล้ว</li>
-        <li><b>ขาหกข้าง</b> ข้างละ 3 ข้อต่อ รวมเซอร์โว 18 ตัว</li>
+        <li><b>ฝาด้านบน</b> เปิดเพื่อนำถุงออก มีแถบไฟแสดงสถานะ</li>
+        <li><b>ช่องบรรจุถุง</b> พื้นเรียบเพื่อให้ถุงเลื่อนออกทางด้านท้าย</li>
+        <li><b>กล้องและไฟแสดงสถานะ</b> ตรวจจับวัตถุและแสดงสถานะการทำงาน</li>
+        <li><b>แขนหนีบ</b> หยิบกระป๋อง ขวด และแก้ว</li>
+        <li><b>แขนกวาด</b> กวาดขยะขนาดเล็กเข้าสู่ช่องรับขยะ</li>
+        <li><b>ช่องรับขยะ</b> มีแผ่นลาดเอียงสำหรับลำเลียงขยะ</li>
+        <li><b>ประตูด้านท้าย</b> ปล่อยถุงที่บรรจุเต็มแล้ว</li>
+        <li><b>ขาหกข้าง</b> ข้างละ 3 ข้อต่อ ใช้เซอร์โวมอเตอร์รวม 18 ตัว</li>
       </ol>
     </div>
-    <div class="viewer" id="viewer"><img src="img/crab-top.webp" alt="" width="680" height="655" loading="lazy"><div><h3>หมุนดูโมเดล 3 มิติ</h3><p>ซูม หมุน และแยกชิ้นส่วนได้ ขนาดไฟล์ราว 7 MB</p><button class="btn dark" type="button" id="v3d">เปิดโมเดล</button> <a class="tl" href="crab3d/index.html" target="_blank" rel="noopener">เปิดในแท็บใหม่</a></div></div>
+    <div class="viewer" id="viewer"><img src="img/crab-top.webp" alt="" width="680" height="655" loading="lazy"><div><h3>แบบจำลองสามมิติ</h3><p>หมุน ขยาย และแยกชิ้นส่วนเพื่อศึกษาได้ ขนาดไฟล์ประมาณ 7 MB</p><button class="btn dark" type="button" id="v3d">เปิดแบบจำลอง</button> <a class="tl" href="crab3d/index.html" target="_blank" rel="noopener">เปิดในแท็บใหม่</a></div></div>
   </div>
 </section>
 
 <section class="black" id="work" data-p="hex">
   <div class="in">
-    <h2>คีบ เขี่ย ปิดถุง แล้วปล่อยออกด้านท้าย</h2>
-    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-function.jpg" data-auto><source src="media/crab-function.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการทำงาน 32 วินาที ไม่มีเสียง</figcaption></figure>
+    <h2>ขั้นตอนการจัดเก็บขยะ</h2>
+    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-function.jpg" data-auto><source src="media/crab-function.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการทำงานของ CPT-01 ความยาว 32 วินาที ไม่มีเสียง</figcaption></figure>
     <ol class="steps">
-      <li><b>เดินหา</b> กล้องมองหาวัตถุข้างหน้า</li>
-      <li><b>เก็บเข้าปาก</b> แขนหนีบคีบ แขนคราดเขี่ย</li>
-      <li><b>ถุงเต็ม</b> มัดปากถุงและตัดด้วยความร้อน</li>
-      <li><b>ปล่อยถุง</b> ยกหน้าขึ้นให้ถุงไถลออก แล้วใส่ถุงใหม่เอง</li>
+      <li><b>สำรวจ</b> กล้องตรวจหาวัตถุด้านหน้า</li>
+      <li><b>จัดเก็บ</b> แขนหนีบและแขนกวาดนำขยะเข้าสู่ช่องรับขยะ</li>
+      <li><b>ปิดผนึก</b> เมื่อถุงเต็ม ระบบปิดผนึกและตัดถุงด้วยความร้อน</li>
+      <li><b>ปล่อยถุง</b> ลำตัวเอียงให้ถุงเลื่อนออก แล้วบรรจุถุงใหม่โดยอัตโนมัติ</li>
     </ol>
   </div>
 </section>
 
 <section class="peach" id="sort" data-p="bag">
   <div class="in">
-    <h2>แยกสองถุงในตัว ขยะอันตรายแยกอีกรอบ</h2>
+    <h2>การคัดแยกประเภทขยะ</h2>
     <div class="sortg">
-      <img class="bags" src="img/bags.webp" alt="ภาพเปิดฝาหุ่นยนต์ เห็นถุงสีน้ำเงินและถุงสีเหลืองคั่นด้วยแผ่นกั้น" width="1500" height="1000" loading="lazy">
+      <img class="bags" src="img/bags.webp" alt="ภายในหุ่นยนต์มีถุงสีน้ำเงินและถุงสีเหลือง แยกจากกันด้วยแผ่นกั้น" width="1500" height="1000" loading="lazy">
       <div class="kinds">
-        <div class="k y"><h3>ถุงเหลือง รีไซเคิล</h3><p>ขวด กระป๋อง กล่อง จุราว 5.5 ลิตร</p></div>
-        <div class="k b"><h3>ถุงน้ำเงิน ทั่วไป</h3><p>ซองขนม แก้วเปื้อน เศษกระดาษ จุราว 5.5 ลิตร</p></div>
-        <div class="k r"><h3>ถุงแดง อันตราย</h3><p>ถ่านไฟฉาย หลอดไฟ เข็ม กระป๋องสเปรย์ จำตำแหน่งไว้ก่อน แล้วออกเก็บเฉพาะรอบ</p></div>
-        <div class="k x"><h3>ไม่หยิบเด็ดขาด</h3><p>ถังแก๊ส สารเคมีรั่ว แบตเตอรี่บวม แจ้งคนไปจัดการ</p></div>
+        <div class="k y"><h3>ถุงสีเหลือง: ขยะรีไซเคิล</h3><p>ขวด กระป๋อง และกล่อง ความจุประมาณ 5.5 ลิตร</p></div>
+        <div class="k b"><h3>ถุงสีน้ำเงิน: ขยะทั่วไป</h3><p>ซองขนมและภาชนะปนเปื้อน ความจุประมาณ 5.5 ลิตร</p></div>
+        <div class="k r"><h3>ถุงสีแดง: ขยะอันตราย</h3><p>ถ่านไฟฉาย หลอดไฟ เข็มฉีดยา และกระป๋องสเปรย์ บันทึกตำแหน่งไว้ แล้วจัดเก็บในรอบเฉพาะ</p></div>
+        <div class="k x"><h3>วัตถุที่หุ่นยนต์ไม่จัดเก็บ</h3><p>ถังแก๊ส สารเคมีรั่วไหล และแบตเตอรี่บวม ระบบแจ้งเจ้าหน้าที่ให้ดำเนินการ</p></div>
       </div>
     </div>
   </div>
@@ -180,72 +182,73 @@
 
 <section class="green" id="map" data-p="contour">
   <div class="in">
-    <h2>จำได้ว่าอะไรอยู่ตรงไหน แม้ยังไม่ได้เก็บ</h2>
+    <h2>การบันทึกตำแหน่งและการหลบหลีกสิ่งกีดขวาง</h2>
     <div class="sim">
-      <canvas id="sim" width="1000" height="600" role="img" aria-label="ภาพจำลองจากด้านบน หุ่นยนต์เดินในสวน เก็บขยะ ปักหมุดขยะอันตรายและของหาย แล้วกลับสถานี"></canvas>
+      <canvas id="sim" width="1000" height="600" role="img" aria-label="ภาพจำลองจากด้านบน หุ่นยนต์สำรวจสวน จัดเก็บขยะ บันทึกตำแหน่งขยะอันตรายและทรัพย์สินสูญหาย แล้วกลับสถานี"></canvas>
       <div class="simr">
-        <p class="st" id="sst">กดเริ่มเพื่อดูการจำลอง</p>
+        <p class="st" id="sst">กดปุ่มเริ่มเพื่อแสดงแบบจำลอง</p>
         <ul class="cnt">
           <li class="y"><span>รีไซเคิล</span><b id="c-r">0</b></li>
           <li class="b"><span>ทั่วไป</span><b id="c-g">0</b></li>
-          <li class="r"><span>หมุดอันตราย</span><b id="c-h">0</b></li>
-          <li class="v"><span>ของหาย</span><b id="c-l">0</b></li>
-          <li class="o"><span>รอรอบถัดไป</span><b id="c-w">0</b></li>
+          <li class="r"><span>ขยะอันตราย</span><b id="c-h">0</b></li>
+          <li class="v"><span>ทรัพย์สินสูญหาย</span><b id="c-l">0</b></li>
+          <li class="o"><span>รอจัดเก็บ</span><b id="c-w">0</b></li>
         </ul>
         <div class="btns"><button class="btn" type="button" id="sp">เริ่ม</button><button class="btn line" type="button" id="sr">เริ่มใหม่</button></div>
       </div>
     </div>
     <div class="three">
-      <p><b>หลบสิ่งกีดขวาง</b> LiDAR มองรอบตัว เซนเซอร์ระยะใกล้ดูด้านหน้า มีคนเดินเข้าใกล้ก็หยุดรอ</p>
-      <p><b>ปักหมุด</b> บันทึกชนิด รูป พิกัด และเวลา ของที่หยิบไม่ได้หรือถุงเต็มจะรอรอบถัดไป</p>
-      <p><b>บันทึกวิดีโอ</b> เก็บคลิปช่วงที่พบวัตถุ ส่งเข้าสถานีผ่าน Wi-Fi เบลอใบหน้าและลบตามกำหนด</p>
+      <p><b>การหลบหลีกสิ่งกีดขวาง</b> LiDAR ตรวจวัดระยะรอบตัว เซนเซอร์ ToF ตรวจวัดระยะด้านหน้า และหุ่นยนต์หยุดเมื่อมีบุคคลอยู่ใกล้</p>
+      <p><b>การบันทึกตำแหน่ง</b> จัดเก็บข้อมูลประเภท ภาพ พิกัด และเวลา ของขยะที่ยังไม่ได้จัดเก็บ เพื่อดำเนินการในรอบถัดไป</p>
+      <p><b>การบันทึกวิดีโอ</b> บันทึกช่วงที่ตรวจพบวัตถุ ส่งข้อมูลไปยังสถานีผ่าน Wi-Fi ปกปิดใบหน้าบุคคล และลบข้อมูลตามระยะเวลาที่กำหนด</p>
     </div>
   </div>
 </section>
 
 <section class="sand" id="station" data-p="circuit">
   <div class="in">
-    <h2>สถานีรับถุง ชาร์จ และเก็บของหาย</h2>
+    <h2>สถานีควบคุม</h2>
+    <p class="lead">สถานีทำหน้าที่ควบคุมการปฏิบัติงาน ชาร์จแบตเตอรี่ รับถุงขยะแยกตามประเภท และเก็บรักษาทรัพย์สินสูญหาย</p>
     <div class="hot wide">
-      <div class="pic" data-spots="17,40|17.5,55|33,66|46.5,30|51,66|63,62|74,62|66,32"><img src="img/station.webp" alt="ภาพ 3 มิติของสถานี มีจอควบคุม สายชาร์จ จุดจอด แบตเตอรี่สำรอง ช่องถุงสามประเภท และตู้ของหาย" width="1600" height="1000" loading="lazy"></div>
+      <div class="pic" data-spots="17,40|17.5,55|33,66|46.5,30|51,66|63,62|74,62|66,32"><img src="img/station.webp" alt="ภาพ 3 มิติของสถานี ประกอบด้วยจอควบคุม สายชาร์จ จุดจอด แบตเตอรี่สำรอง ช่องรับถุงสามประเภท และตู้เก็บทรัพย์สินสูญหาย" width="1600" height="1000" loading="lazy"></div>
       <ol>
-        <li><b>จอควบคุม</b> ตั้งเวลา ดูแผนที่ ดูวิดีโอ</li>
-        <li><b>สายชาร์จ</b> เสียบเข้าตัวหุ่นยนต์โดยตรง</li>
-        <li><b>จุดจอด</b> หุ่นยนต์เข้าจอดและชาร์จเอง</li>
-        <li><b>แบตเตอรี่สำรอง</b> ถอดเปลี่ยนแล้วเดินต่อ</li>
-        <li><b>ตู้แดง</b> ล็อกไว้ ผู้ดูแลเปิดนำไปกำจัด</li>
-        <li><b>ช่องขยะทั่วไป</b> กองถุงน้ำเงิน</li>
-        <li><b>ช่องรีไซเคิล</b> กองถุงเหลือง</li>
-        <li><b>ตู้ของหาย</b> เก็บของรอเจ้าของ</li>
+        <li><b>จอควบคุม</b> กำหนดเวลา แสดงแผนที่และวิดีโอ</li>
+        <li><b>สายชาร์จ</b> เชื่อมต่อกับตัวหุ่นยนต์โดยตรง</li>
+        <li><b>จุดจอด</b> หุ่นยนต์เข้าจอดและชาร์จโดยอัตโนมัติ</li>
+        <li><b>แบตเตอรี่สำรอง</b> ใช้สับเปลี่ยนเพื่อปฏิบัติงานต่อเนื่อง</li>
+        <li><b>ตู้ขยะอันตราย</b> ปิดล็อก เจ้าหน้าที่เป็นผู้เปิดและนำไปกำจัด</li>
+        <li><b>ช่องขยะทั่วไป</b> รองรับถุงสีน้ำเงิน</li>
+        <li><b>ช่องขยะรีไซเคิล</b> รองรับถุงสีเหลือง</li>
+        <li><b>ตู้ทรัพย์สินสูญหาย</b> เก็บรักษาไว้จนกว่าเจ้าของมารับคืน</li>
       </ol>
     </div>
-    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-station.jpg" data-auto><source src="media/crab-station.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการส่งถุงแยกช่องและเข้าจอดชาร์จ 23 วินาที ไม่มีเสียง</figcaption></figure>
+    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-station.jpg" data-auto><source src="media/crab-station.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการส่งถุงแยกตามประเภทและการเข้าจอดเพื่อชาร์จ ความยาว 23 วินาที ไม่มีเสียง</figcaption></figure>
   </div>
 </section>
 
 <section class="violet" id="lost" data-p="search">
   <div class="in">
-    <h2>เว็บตามหาของ</h2>
-    <p class="lead">ผู้ที่ทำของหายในพื้นที่ที่หุ่นยนต์ดูแล ส่งรูปไว้ได้ หุ่นยนต์ไม่ได้ออกตามหาให้ แต่ถ้าบังเอิญพบของที่คล้ายกัน ระบบจะแจ้งผู้ดูแลสถานีให้ไปเก็บ</p>
+    <h2>ระบบแจ้งทรัพย์สินสูญหาย</h2>
+    <p class="lead">ผู้ที่ทำทรัพย์สินสูญหายในพื้นที่ปฏิบัติงานสามารถส่งภาพผ่านเว็บไซต์ได้ หุ่นยนต์มิได้ออกค้นหาโดยเฉพาะ แต่หากตรวจพบสิ่งของที่มีลักษณะใกล้เคียงกัน ระบบจะแจ้งเจ้าหน้าที่ประจำสถานีให้ไปจัดเก็บ</p>
     <div class="lf">
       <form id="lform" class="card">
-        <h3>แจ้งของหาย</h3>
-        <label>สิ่งของ<select id="lk"><option value="wallet">กระเป๋าสตางค์</option><option value="key">พวงกุญแจ</option><option value="phone">โทรศัพท์</option><option value="umbrella">ร่ม</option></select></label>
-        <label>บริเวณที่หาย<select id="lp"><option>ลานหน้าอาคาร</option><option>ทางเดินริมสระ</option><option>สวนหลังโรงอาหาร</option></select></label>
-        <label class="up"><span id="ln">เลือกรูป (ไม่บังคับ)</span><input type="file" id="lu" accept="image/*"></label>
-        <button class="btn" type="submit">ส่งประกาศ</button>
-        <p class="note">ตัวอย่างหน้าจอ รูปอยู่ในเบราว์เซอร์ของท่านเท่านั้น ไม่มีการส่งข้อมูลออกไป</p>
+        <h3>แบบแจ้งทรัพย์สินสูญหาย</h3>
+        <label>ประเภทสิ่งของ<select id="lk"><option value="wallet">กระเป๋าสตางค์</option><option value="key">พวงกุญแจ</option><option value="phone">โทรศัพท์</option><option value="umbrella">ร่ม</option></select></label>
+        <label>บริเวณที่สูญหาย<select id="lp"><option>ลานหน้าอาคาร</option><option>ทางเดินริมสระ</option><option>สวนหลังโรงอาหาร</option></select></label>
+        <label class="up"><span id="ln">เลือกภาพ (ไม่บังคับ)</span><input type="file" id="lu" accept="image/*"></label>
+        <button class="btn" type="submit">ส่งข้อมูล</button>
+        <p class="note">หน้าจอนี้เป็นตัวอย่าง ภาพจะอยู่ในเบราว์เซอร์ของท่านเท่านั้น และไม่มีการส่งข้อมูลออกไป</p>
       </form>
       <div class="card scr">
-        <h3>จอผู้ดูแลสถานี</h3>
-        <div id="lout" aria-live="polite"><p class="empty">ยังไม่มีประกาศ กรอกแบบฟอร์มแล้วกดส่งประกาศ</p></div>
-        <button class="btn" type="button" id="lsim" disabled>จำลองหุ่นยนต์พบของ</button>
+        <h3>หน้าจอเจ้าหน้าที่สถานี</h3>
+        <div id="lout" aria-live="polite"><p class="empty">ยังไม่มีรายการแจ้ง โปรดกรอกแบบแจ้งแล้วกดส่งข้อมูล</p></div>
+        <button class="btn" type="button" id="lsim" disabled>จำลองการตรวจพบสิ่งของ</button>
       </div>
     </div>
     <div class="three">
-      <p><b>หุ่นยนต์ไม่หยิบ</b> ถ่ายรูปและจำตำแหน่ง ผู้ดูแลเป็นคนไปเก็บ</p>
-      <p><b>ไม่เปิดรูปของที่พบ</b> ป้องกันผู้อื่นแอบอ้างเป็นเจ้าของ</p>
-      <p><b>ยืนยันก่อนรับคืน</b> เจ้าของต้องบอกรายละเอียดที่ไม่อยู่ในประกาศ</p>
+      <p><b>การตรวจพบ</b> หุ่นยนต์บันทึกภาพและตำแหน่งโดยไม่หยิบสิ่งของ เจ้าหน้าที่เป็นผู้ไปจัดเก็บ</p>
+      <p><b>การรักษาข้อมูล</b> ไม่เผยแพร่ภาพสิ่งของที่พบ เพื่อป้องกันการแอบอ้างเป็นเจ้าของ</p>
+      <p><b>การรับคืน</b> เจ้าของต้องยืนยันรายละเอียดเพิ่มเติมที่ไม่ได้ระบุไว้ในแบบแจ้ง</p>
     </div>
   </div>
 </section>
@@ -253,48 +256,48 @@
 <section class="cream" id="flow" data-p="circuit">
   <div class="in full">
     <h2>ผังการทำงาน</h2>
-    <p class="hint">เลื่อนผังไปทางซ้ายหรือขวาเพื่อดูทั้งหมด</p>
-    <div class="fl" tabindex="0" role="region" aria-label="ผังการทำงาน"><img src="img/flow_operation.svg" alt="ผังการทำงาน เริ่มรอบ เดินตามแผนที่ พบวัตถุ แยกว่าเป็นขยะ ขยะอันตราย หรือของหาย เก็บลงถุง กลับสถานี ชาร์จ และออกรอบพิเศษเก็บขยะอันตราย" width="1920" height="1176" loading="lazy"></div>
-    <p class="dl"><a href="img/flow_operation.svg" target="_blank" rel="noopener">เปิดภาพเต็ม</a> <a href="img/flow_operation.pdf" target="_blank" rel="noopener">PDF</a></p>
+    <p class="hint">เลื่อนในแนวนอนเพื่อดูผังทั้งหมด</p>
+    <div class="fl" tabindex="0" role="region" aria-label="ผังการทำงาน"><img src="img/flow_operation.svg" alt="ผังการทำงาน เริ่มปฏิบัติงาน สำรวจตามแผนที่ ตรวจพบวัตถุ จำแนกเป็นขยะ ขยะอันตราย หรือทรัพย์สินสูญหาย คัดแยกลงถุง กลับสถานี ชาร์จ และจัดเก็บขยะอันตรายในรอบเฉพาะ" width="1920" height="1176" loading="lazy"></div>
+    <p class="dl"><a href="img/flow_operation.svg" target="_blank" rel="noopener">เปิดภาพขนาดเต็ม</a> <a href="img/flow_operation.pdf" target="_blank" rel="noopener">PDF</a></p>
     <h2>ผังเชิงเทคนิค</h2>
-    <p class="hint">เลื่อนผังไปทางซ้ายหรือขวาเพื่อดูทั้งหมด</p>
-    <div class="fl" tabindex="0" role="region" aria-label="ผังเชิงเทคนิค"><img src="img/flow_technical.svg" alt="ผังเชิงเทคนิค ข้อมูลจากเซนเซอร์เข้าคอมพิวเตอร์ Raspberry Pi 5 ส่งคำสั่งไป ESP32-S3 และเซอร์โว เชื่อมกับคอมพิวเตอร์สถานีและเว็บตามหาของ" width="1920" height="1310" loading="lazy"></div>
-    <p class="dl"><a href="img/flow_technical.svg" target="_blank" rel="noopener">เปิดภาพเต็ม</a> <a href="img/flow_technical.pdf" target="_blank" rel="noopener">PDF</a></p>
+    <p class="hint">เลื่อนในแนวนอนเพื่อดูผังทั้งหมด</p>
+    <div class="fl" tabindex="0" role="region" aria-label="ผังเชิงเทคนิค"><img src="img/flow_technical.svg" alt="ผังเชิงเทคนิค ข้อมูลจากเซนเซอร์เข้าคอมพิวเตอร์ Raspberry Pi 5 ส่งคำสั่งไป ESP32-S3 และเซอร์โว เชื่อมกับคอมพิวเตอร์สถานีและระบบแจ้งทรัพย์สินสูญหาย" width="1920" height="1310" loading="lazy"></div>
+    <p class="dl"><a href="img/flow_technical.svg" target="_blank" rel="noopener">เปิดภาพขนาดเต็ม</a> <a href="img/flow_technical.pdf" target="_blank" rel="noopener">PDF</a></p>
   </div>
 </section>
 
 <section class="black" id="park" data-p="hex">
   <div class="in">
-    <h2>ในสวนสาธารณะ</h2>
-    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-park.jpg" data-auto><source src="media/crab-park.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลอง 30 วินาที ไม่มีเสียง</figcaption></figure>
+    <h2>การใช้งานในสวนสาธารณะและข้อจำกัด</h2>
+    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-park.jpg" data-auto><source src="media/crab-park.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการใช้งานของ CPT-01 ความยาว 30 วินาที ไม่มีเสียง</figcaption></figure>
     <dl class="nums lim">
-      <div><dt>พื้นลาดเอียง</dt><dd>10° <small>โหมดไต่เนิน 15°</small></dd></div>
-      <div><dt>ก้าวข้ามได้สูง</dt><dd>5 <small>ซม.</small></dd></div>
-      <div><dt>ทางกว้างอย่างน้อย</dt><dd>80 <small>ซม.</small></dd></div>
-      <div><dt>น้ำขังลึกไม่เกิน</dt><dd>3 <small>ซม.</small></dd></div>
+      <div><dt>ความลาดเอียงสูงสุด</dt><dd>10° <small>โหมดทางลาด 15°</small></dd></div>
+      <div><dt>ความสูงสิ่งกีดขวางสูงสุด</dt><dd>5 <small>ซม.</small></dd></div>
+      <div><dt>ความกว้างทางเดินต่ำสุด</dt><dd>80 <small>ซม.</small></dd></div>
+      <div><dt>ความลึกน้ำขังสูงสุด</dt><dd>3 <small>ซม.</small></dd></div>
     </dl>
-    <p class="src">ยังไม่รองรับบันได หญ้าสูง ทราย และลำธาร ค่าทั้งหมดมาจากการคำนวณ ยังไม่ได้สร้างและทดสอบเครื่องจริง</p>
+    <p class="src">หุ่นยนต์ยังไม่รองรับบันได หญ้าสูง พื้นทราย และลำธาร ค่าทั้งหมดได้จากการคำนวณ และยังไม่ได้ทดสอบกับหุ่นยนต์จริง</p>
   </div>
 </section>
 
 <section class="orange" id="next" data-p="web">
   <div class="in">
-    <h2>แนวทางพัฒนาต่อ</h2>
+    <h2>แนวทางการพัฒนาในอนาคต</h2>
     <div class="nx">
-      <div><h3>ทำก่อน</h3><ul><li>สร้างชุดปิดถุงและใส่ถุงใหม่ ทดสอบว่าทำซ้ำได้จริง</li><li>ฝึก AI ด้วยรูปขยะในไทย โดยเฉพาะขยะอันตราย</li><li>ฝึกการเดินในโปรแกรมจำลอง แล้วทดสอบบนพื้นจริง</li></ul></div>
-      <div><h3>ทำต่อ</h3><ul><li>หุ่นยนต์แมงมุมช่วยเก็บในที่แคบ แล้วส่งขยะให้ปู</li><li>หลายตัวใช้แผนที่และสถานีร่วมกัน</li><li>แผงโซลาร์เซลล์บนหลังคาสถานี</li></ul></div>
-      <div><h3>ศึกษาเพิ่ม</h3><ul><li>เพิ่มช่องขยะอินทรีย์</li><li>เดินหันข้างเมื่อขึ้นหรือลงเนิน</li><li>ใช้แผนที่จุดที่มีขยะบ่อย ช่วยวางตำแหน่งถัง</li></ul></div>
+      <div><h3>ระยะที่ 1 การทดสอบ</h3><ul><li>สร้างและทดสอบกลไกปิดผนึกและบรรจุถุงใหม่</li><li>ฝึกแบบจำลอง AI ด้วยภาพขยะในประเทศไทย โดยเน้นขยะอันตราย</li><li>ฝึกการเดินในโปรแกรมจำลองและทดสอบบนพื้นที่จริง</li></ul></div>
+      <div><h3>ระยะที่ 2 การขยายระบบ</h3><ul><li>ใช้ SPT-01 จัดเก็บขยะในพื้นที่แคบร่วมกับ CPT-01</li><li>ใช้แผนที่และสถานีร่วมกันระหว่างหุ่นยนต์หลายตัว</li><li>ติดตั้งแผงเซลล์แสงอาทิตย์บนหลังคาสถานี</li></ul></div>
+      <div><h3>ระยะที่ 3 การศึกษาเพิ่มเติม</h3><ul><li>เพิ่มช่องบรรจุขยะอินทรีย์</li><li>ศึกษาการเดินด้านข้างบนพื้นลาดเอียง</li><li>ใช้ข้อมูลตำแหน่งขยะกำหนดจุดติดตั้งถังขยะ</li></ul></div>
     </div>
-    <img class="end" src="img/crab.webp" alt="หุ่นยนต์ปูหกขาสีส้มดำ" width="1400" height="937" loading="lazy">
+    <img class="end" src="img/crab.webp" alt="หุ่นยนต์ CPT-01 สีส้มและดำ" width="1400" height="937" loading="lazy">
   </div>
 </section>
 </main>
 
 <footer>
   <div class="in">
-    <p><b>Hexapod หุ่นยนต์เก็บขยะอัจฉริยะ</b> เป็นงานออกแบบแนวคิด ภาพและวิดีโอหุ่นยนต์เป็นภาพจำลอง 3 มิติ</p>
-    <details><summary>เครดิตภาพถ่ายและฟอนต์</summary>
-      <p>ภาพถ่ายทั้งหมดใช้ภายใต้สัญญาอนุญาต <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> ย่อขนาดและครอบตัดบางภาพ</p>
+    <p><b>Hexapod หุ่นยนต์เก็บขยะอัจฉริยะ</b> เป็นโครงงานออกแบบเชิงแนวคิด ภาพและวิดีโอของหุ่นยนต์เป็นแบบจำลองสามมิติ</p>
+    <details><summary>แหล่งที่มาของภาพถ่ายและแบบอักษร</summary>
+      <p>ภาพถ่ายทั้งหมดใช้ภายใต้สัญญาอนุญาต <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> โดยปรับขนาดและตัดขอบบางภาพ</p>
       <ul>
         <li>"Burnt out bins on Edinburgh's Westfield Road (3)" <a href="https://www.flickr.com/photos/theedinburghblog/508178504">Edinburgh Blog</a></li>
         <li>"Plastic bottles and garbage on the bank of a river" <a href="https://www.flickr.com/photos/horiavarlan/4290848934">Horia Varlan</a></li>
@@ -306,9 +309,9 @@
         <li>"brachy" <a href="https://www.flickr.com/photos/32547150@N00/756539463">steve lodefink</a></li>
         <li>"Sally Lightfoot Crab" <a href="https://www.flickr.com/photos/vsmithuk/4806866122">Vince Smith</a></li>
       </ul>
-      <p>ฟอนต์ Kanit ใช้ภายใต้ <a href="fonts/Kanit-OFL.txt">SIL Open Font License 1.1</a></p>
+      <p>แบบอักษร Kanit ใช้ภายใต้ <a href="fonts/Kanit-OFL.txt">SIL Open Font License 1.1</a></p>
     </details>
-    <p><a href="spider.html">เว็บรุ่นแมงมุม</a> <a href="https://github.com/penraiwahey/walking-trash">GitHub</a></p>
+    <p><a href="spider.html">ข้อมูลหุ่นยนต์ SPT-01</a> <a href="https://github.com/penraiwahey/walking-trash">GitHub</a></p>
   </div>
 </footer>
 <script src="site.js"></script>
