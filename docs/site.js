@@ -1,9 +1,9 @@
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia('(max-width: 700px)');
 
 /* keep Thai compound words on one line (word joiner between their parts) */
-const COMPOUND = ['ส่วน|ใหญ่', 'ปฏิบัติ|งาน', 'เจ้า|หน้าที่', 'หุ่น|ยนต์', 'ติด|ตั้ง', 'กระ|ป๋อ|ง', 'เพิ่ม|ขึ้น', 'พนัก|งาน', 'ถัด|ไป', 'ด้าน|ท้าย', 'ทาง|เดิน', 'ขน|ย้าย', 'ปิด|ผนึก', 'เก็บ|รักษา', 'ใช้|งาน'].map(c => [c.replaceAll('|', ''), c.replaceAll('|', '\u2060')]);
+const COMPOUND = ['จัด|เก็บ', 'คัด|แยก', 'CPT-|01', 'SPT-|01', 'ส|เปรย์', 'สูง|สุด', 'ต่ำ|สุด', 'ส่วน|ใหญ่', 'ปฏิบัติ|งาน', 'เจ้า|หน้าที่', 'หุ่น|ยนต์', 'ติด|ตั้ง', 'กระ|ป๋อ|ง', 'เพิ่ม|ขึ้น', 'พนัก|งาน', 'ถัด|ไป', 'ด้าน|ท้าย', 'ทาง|เดิน', 'ขน|ย้าย', 'ปิด|ผนึก', 'เก็บ|รักษา', 'ใช้|งาน'].map(c => [c.replaceAll('|', ''), c.replaceAll('|', '\u2060')]);
 const texts = document.createTreeWalker($('main'), NodeFilter.SHOW_TEXT);
 while (texts.nextNode()) { const n = texts.currentNode, t = COMPOUND.reduce((v, [a, b]) => v.replaceAll(a, b), n.data); if (t !== n.data) n.data = t; }
 
@@ -22,6 +22,17 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true });
 onScroll();
+
+/* menu on small screens */
+const bar = $('.bar'), menuBtn = $('#menu');
+function menu(open) {
+  bar.classList.toggle('open', open);
+  menuBtn.setAttribute('aria-expanded', open); menuBtn.textContent = open ? 'ปิด' : 'เมนู';
+}
+menuBtn.onclick = () => menu(!bar.classList.contains('open'));
+links.forEach(a => a.addEventListener('click', () => menu(false)));
+addEventListener('keydown', e => { if (e.key === 'Escape' && bar.classList.contains('open')) { menu(false); menuBtn.focus(); } });
+document.addEventListener('click', e => { if (!bar.contains(e.target)) menu(false); });
 
 /* films play only while visible */
 let heroStopped = calm.matches;
@@ -53,6 +64,7 @@ track($('#t1'), 25, 75, 'ชาร์จ'); track($('#t2'), 25, 5, '');
 
 /* 3D viewer on demand */
 $('#v3d').onclick = () => {
+  if (small.matches) { location.href = 'crab3d/index.html'; return; }   // full screen on phones
   const b = $('#viewer'), f = document.createElement('iframe');
   f.src = 'crab3d/index.html'; f.title = 'แบบจำลองสามมิติของหุ่นยนต์ CPT-01'; f.allow = 'fullscreen';
   b.classList.add('on'); b.replaceChildren(f);
@@ -112,9 +124,13 @@ $('#v3d').onclick = () => {
   }
   const disc = (x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
   const box = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
-  function pin(x, y, c) { g.fillStyle = c; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x - 6, y - 14, x - 15, y - 18, x - 15, y - 29); g.arc(x, y - 29, 15, Math.PI, 0); g.bezierCurveTo(x + 15, y - 18, x + 6, y - 14, x, y); g.fill(); g.stroke(); disc(x, y - 29, 5, '#fff'); }
+  let tall = false;   // on phones the map is turned a quarter so that it fills the screen
+  const upright = (x, y, f) => { g.save(); g.translate(x, y); if (tall) g.rotate(Math.PI / 2); f(); g.restore(); };
+  const pin = (x, y, c) => upright(x, y, () => marker(0, 0, c));
+  function marker(x, y, c) { g.fillStyle = c; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x - 6, y - 14, x - 15, y - 18, x - 15, y - 29); g.arc(x, y - 29, 15, Math.PI, 0); g.bezierCurveTo(x + 15, y - 18, x + 6, y - 14, x, y); g.fill(); g.stroke(); disc(x, y - 29, 5, '#fff'); }
   function draw() {
-    const k = cv.width / W; g.setTransform(k, 0, 0, k, 0, 0);
+    const k = cv.width / (tall ? H : W);
+    if (tall) g.setTransform(0, -k, k, 0, 0, W * k); else g.setTransform(k, 0, 0, k, 0, 0);
     g.fillStyle = '#cfe6b8'; g.fillRect(0, 0, W, H);
     g.lineJoin = g.lineCap = 'round'; g.strokeStyle = '#efe3cb'; g.lineWidth = 62; g.beginPath(); g.moveTo(...HOME); PATH.forEach(p => g.lineTo(...p)); g.stroke();
     g.fillStyle = '#8fcbdc'; g.beginPath(); g.ellipse(535, 300, 105, 66, -.06, 0, TAU); g.fill(); g.strokeStyle = '#6fb3c6'; g.lineWidth = 3; g.stroke();
@@ -123,7 +139,7 @@ $('#v3d').onclick = () => {
     /* station */
     box(18, 520, 190, 66, 10, '#1a1410'); box(18, 520, 190, 10, 5, '#ff6a13');
     [['#c9281a', 118], ['#2467bd', 147], ['#ffc21a', 176]].forEach(([c, x]) => box(x, 540, 24, 34, 4, c));
-    g.fillStyle = '#fff'; g.font = '500 19px Kanit,sans-serif'; g.textAlign = 'left'; g.fillText('สถานี', 34, 564);
+    g.fillStyle = '#fff'; g.font = '500 19px Kanit,sans-serif'; g.textAlign = 'center'; upright(58, 558, () => g.fillText('สถานี', 0, 6));
     if (s.drop) { disc(159, 560, 8, '#9cc3f5'); disc(188, 560, 8, '#fff0b8'); } if (s.drop > 1) disc(130, 560, 8, '#ff9d8f');
     /* trail */
     if (s.trail.length > 1) { g.strokeStyle = s.red ? 'rgba(201,40,26,.75)' : 'rgba(255,106,19,.75)'; g.lineWidth = 5; g.setLineDash([2, 12]); g.beginPath(); s.trail.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); g.setLineDash([]); }
@@ -145,7 +161,7 @@ $('#v3d').onclick = () => {
   }
   function loop(t) { if (!on || !seen) { last = 0; return; } const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t; step(dt); draw(); requestAnimationFrame(loop); }
   function set(v) { on = v; $('#sp').textContent = on ? 'หยุดชั่วคราว' : 'ดำเนินการต่อ'; if (on && seen) { last = 0; requestAnimationFrame(loop); } }
-  function fit() { const w = Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)); if (w && Math.abs(w - cv.width) > 2) { cv.width = w; cv.height = Math.round(w * H / W); } draw(); }
+  function fit() { const was = tall; tall = small.matches; if (tall !== was) cv.width = 0; const w = Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)); if (w && Math.abs(w - cv.width) > 2) { cv.width = w; cv.height = Math.round(tall ? w * W / H : w * H / W); } draw(); }
   $('#sp').onclick = () => { touched = true; set(!on); };
   $('#sr').onclick = () => { touched = true; reset(); draw(); if (!on) set(true); };
   reset(); new ResizeObserver(fit).observe(cv); document.fonts.ready.then(draw);

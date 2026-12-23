@@ -26,9 +26,11 @@ input[type=range]{width:100%;height:36px;accent-color:var(--or)}
 #part[hidden]{display:none}#part strong{display:block;font-size:18px;font-weight:700}#part span{color:var(--mute)}
 #load{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:var(--bg)}#load progress{width:240px;accent-color:var(--or)}#load[hidden]{display:none}
 .dim{position:absolute;left:0;top:0;font-weight:700;font-size:15px;background:var(--ink);color:var(--bg);padding:1px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
-@media(max-width:760px){#open{display:block}aside{display:none;top:70px;width:min(290px,calc(100% - 40px));max-height:calc(100% - 160px)}aside.on{display:block}header{left:16px;top:14px}header p{font-size:15px}#poses{padding-inline:16px}}
+#back{display:none}
+@media(max-width:760px){h1{font-size:20px}#back{display:inline-flex;align-items:center;position:absolute;z-index:2;left:16px;top:12px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}.framed #back{display:none}#open{display:block}aside{display:none;top:auto;bottom:80px;left:16px;right:16px;width:auto;max-height:42%;padding:10px 14px}aside.on{display:block}#sys{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}#sys label{font-size:15px;line-height:1.25;min-height:40px}#open{right:16px;top:12px}body:has(aside.on) header p{display:none}header{left:16px;top:66px;max-width:calc(100% - 32px)}.framed header{top:14px}body{padding-bottom:env(safe-area-inset-bottom)}header p{font-size:15px}#poses{padding-inline:16px}}
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script></head><body>
+<a id="back" href="../index.html#parts">กลับหน้าหลัก</a>
 <canvas id="c" tabindex="0" aria-label="โมเดล 3 มิติ ลากเพื่อหมุน เลื่อนล้อเพื่อย่อขยาย"></canvas>
 <header><h1>CPT-01 แบบจำลองสามมิติ</h1><p id="desc"></p></header>
 <button id="open" aria-expanded="false">ชิ้นส่วน</button>
@@ -38,6 +40,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--or)}
 <div id="part" hidden><strong></strong><span></span></div>
 <nav id="poses" aria-label="ท่าทาง"></nav>
 <div id="load"><div>กำลังโหลดโมเดล <span id="pc" hidden>0</span></div><progress id="pg"></progress></div>
+<script>if(self!==top)document.documentElement.className='framed'</script>
 <script src="model-data.js"></script>
 <script type="module">
 import * as THREE from 'three';
@@ -91,7 +94,7 @@ const setSys=f=>{SYS.forEach((s,i)=>{on[i]=f(i);$('s'+i).checked=on[i]});vis()};
 $('ex').oninput=e=>{exT=+e.target.value;if(still.matches){ex=exT;apply();vis()}dirty=true};
 $('only').onclick=()=>{pick(null);setSys(i=>![0,6].includes(i));by('Bag_Film').visible=false;dirty=true};
 $('reset').onclick=()=>{pick(null);exT=ex=0;$('ex').value=0;$('dims').checked=false;setSys(()=>true);go('stand');view()};
-$('open').onclick=()=>{const v=$('side').classList.toggle('on');$('open').setAttribute('aria-expanded',v)};$('dims').onchange=()=>{const k=$('dims').checked?1.35:1/1.35;cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target);dirty=true};
+$('open').onclick=()=>{const v=$('side').classList.toggle('on');$('open').setAttribute('aria-expanded',v);$('open').textContent=v?'ปิด':'ชิ้นส่วน';size()};$('dims').onchange=()=>{const k=$('dims').checked?1.35:1/1.35;cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target);dirty=true};
 // true-size dimension lines, measured from the geometry in the standing pose
 apply();const bb=new THREE.Box3(),tb=new THREE.Box3();objs.forEach(o=>{if(o.isSkinnedMesh||/Demo/.test(o.name))return;o.geometry.computeBoundingBox();const p=o.geometry.attributes.position,v=V();for(let i=0;i<p.count;i+=7){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);bb.expandByPoint(v)}});
 const cm=x=>(x*10).toFixed(0)+' cm',lm=new THREE.LineBasicMaterial({color:0xd94f00}),dg=new THREE.Group();sc.add(dg);
@@ -100,7 +103,7 @@ let dn=null;cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);cv.ad
 cv.addEventListener('keydown',e=>{const k={ArrowLeft:[.12,0],ArrowRight:[-.12,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];if(!k)return;e.preventDefault();const o=cam.position.clone().sub(ctl.target),r=o.length(),a=Math.atan2(o.y,o.x)+k[0],z=Math.min(2.9,Math.max(.15,Math.acos(o.z/r)+k[1]));cam.position.set(r*Math.sin(z)*Math.cos(a),r*Math.sin(z)*Math.sin(a),r*Math.cos(z)).add(ctl.target);dirty=true});
 function view(){const w=innerWidth,h=innerHeight,s=Math.max(1,1.02*h/Math.min(w,h*1.25));ctl.target.set(.35,0,1.55);cam.position.copy(V(11.2,-9.4,6.2).multiplyScalar(s*.98)).add(ctl.target);dirty=true}
 function far(a,b){cam.position.sub(ctl.target).multiplyScalar((1+.62*b)/(1+.62*a)).add(ctl.target)}
-function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;const side=w>760?290:0;cam.setViewOffset(w,h,side/2,h*.0+(w>760?0:-10),w,h);cam.updateProjectionMatrix();dirty=true}
+function size(){const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;const side=w>760?290:0;cam.setViewOffset(w,h,side/2,w>760?0:$('side').classList.contains('on')?h*.17:-10,w,h);cam.updateProjectionMatrix();dirty=true}
 addEventListener('resize',size);ctl.addEventListener('change',()=>dirty=true);size();view();go('stand');t=1;apply();$('load').hidden=true;
 let last=0;const pv=V();function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1e3);last=now;ctl.update();if(t<1){t=Math.min(1,t+dt/.9);apply();if(cur.id=='eat')vis()}if(Math.abs(exT-ex)>.001){const w=ex<.02,x0=ex;ex+=(exT-ex)*Math.min(1,dt*9);if(Math.abs(exT-ex)<.002)ex=exT;far(x0,ex);apply();if(w!=(ex<.02))vis()}if(!dirty)return;dirty=false;const d=$('dims').checked;dg.visible=d;ren.render(sc,cam);D.forEach(([p,e])=>{e.hidden=!d;if(d){pv.copy(p).project(cam);e.style.transform=`translate(${(pv.x*.5+.5)*innerWidth}px,${(.5-pv.y*.5)*innerHeight}px) translate(-50%,-50%)`}})}
 requestAnimationFrame(frame);self.VIEW={go,cam,ctl,ren,setEx:v=>{far(ex,v);exT=ex=v;$('ex').value=v;apply();vis()}};

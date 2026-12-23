@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hexapod หุ่นยนต์เก็บขยะอัจฉริยะ</title>
 <meta name="description" content="หุ่นยนต์หกขารุ่น CPT-01 สำหรับจัดเก็บและคัดแยกขยะ บันทึกตำแหน่งขยะอันตราย และปฏิบัติงานร่วมกับสถานีควบคุม">
 <meta property="og:title" content="Hexapod หุ่นยนต์เก็บขยะอัจฉริยะ">
@@ -17,7 +17,8 @@
 <a class="skip" href="#problem">ข้ามไปยังเนื้อหา</a>
 <header class="bar">
   <a class="brand" href="#top">Hexapod</a>
-  <nav aria-label="หัวข้อ">
+  <button class="menu" type="button" id="menu" aria-expanded="false" aria-controls="nav">เมนู</button>
+  <nav id="nav" aria-label="หัวข้อ">
     <a href="#problem">ปัญหา</a><a href="#design">การออกแบบ</a><a href="#work">การทำงาน</a><a href="#station">สถานี</a><a href="#lost">ทรัพย์สินสูญหาย</a><a href="#flow">ผังงาน</a><a href="#next">การพัฒนา</a>
   </nav>
   <i class="prog" aria-hidden="true"></i>
@@ -25,7 +26,7 @@
 
 <main>
 <section class="hero" id="top">
-  <video class="bgv" muted loop playsinline preload="metadata" poster="img/poster-hero.jpg" data-auto aria-hidden="true" tabindex="-1"><source src="media/hero-loop.mp4" type="video/mp4"></video>
+  <video class="bgv" muted loop playsinline preload="metadata" poster="img/poster-hero.jpg" data-auto aria-hidden="true" tabindex="-1"><source src="media/hero-loop-m.mp4" type="video/mp4" media="(max-width:700px)"><source src="media/hero-loop.mp4" type="video/mp4"></video>
   <div class="in">
     <h1>Hexapod<span>หุ่นยนต์เก็บขยะอัจฉริยะ</span></h1>
     <p>หุ่นยนต์หกขารุ่น CPT-01 สำรวจพื้นที่ จัดเก็บและคัดแยกขยะ แล้วนำส่งที่สถานีควบคุม</p>
@@ -132,6 +133,39 @@
   </div>
 </section>
 
+<section class="lilac" id="size" data-p="contour">
+  <div class="in sz">
+    <figure class="szf"><svg viewBox="0 0 810 962" role="img" aria-label="ภาพเทียบขนาดด้านหน้า บุคคลสูง 170 เซนติเมตร ยืนข้างหุ่นยนต์ CPT-01 ซึ่งสูง 40 เซนติเมตร และกว้าง 71 เซนติเมตร">
+          <g><path d="M62 930.0H800" stroke="#a99bd6" stroke-width="2"/><text x="52" y="939.0" text-anchor="end">0</text><path d="M62 878.0H800" stroke="#cfc6ea" stroke-width="1.2"/><path d="M62 826.0H800" stroke="#cfc6ea" stroke-width="1.2"/><path d="M62 774.0H800" stroke="#cfc6ea" stroke-width="1.2"/><path d="M62 722.0H800" stroke="#cfc6ea" stroke-width="1.2"/><path d="M62 670.0H800" stroke="#a99bd6" stroke-width="2"/><text x="52" y="679.0" text-anchor="end">50</text><path d="M62 618.0H800" stroke="#cfc6ea" stroke-width="1.2"/><path d="M62 566.0H800" stroke="#cfc6ea" stroke-width="1.2"/><path d="M62 514.0H800" stroke="#cfc6ea" stroke-width="1.2"/><path d="M62 462.0H800" stroke="#cfc6ea" stroke-width="1.2"/><path d="M62 410.0H800" stroke="#a99bd6" stroke-width="2"/><text x="52" y="419.0" text-anchor="end">100</text><path d="M62 358.0H800" stroke="#cfc6ea" stroke-width="1.2"/><path d="M62 306.0H800" stroke="#cfc6ea" stroke-width="1.2"/><path d="M62 254.0H800" stroke="#cfc6ea" stroke-width="1.2"/><path d="M62 202.0H800" stroke="#cfc6ea" stroke-width="1.2"/><path d="M62 150.0H800" stroke="#a99bd6" stroke-width="2"/><text x="52" y="159.0" text-anchor="end">150</text><path d="M62 98.0H800" stroke="#cfc6ea" stroke-width="1.2"/><path d="M62 46.0H800" stroke="#cfc6ea" stroke-width="1.2"/></g>
+          <image href="img/size-person-front.webp" x="50.0" y="9.6" width="364.0" height="936.0"/>
+          <image href="img/size-robot-front.webp" x="382.0" y="696.0" width="416.0" height="260.0"/>
+          <path d="M62 930H800" stroke="#1a1410" stroke-width="4"/>
+          <g class="dm"><path d="M282 46.0H440M404 673.6H324M404 723.6H800"/></g>
+          <text class="b" x="452" y="56.0">บุคคล 170 ซม.</text>
+          <text x="410" y="661.6">ระดับข้อเข่า 49 ซม.</text>
+          <text class="b" x="800" y="709.6" text-anchor="end">หุ่นยนต์ 40 ซม.</text>
+        </svg><figcaption>มาตราส่วนเดียวกัน หน่วยเป็นเซนติเมตร</figcaption></figure>
+    <div>
+      <h2>ขนาดของ CPT-01 เมื่อเทียบกับมนุษย์</h2>
+      <p class="lead">หุ่นยนต์มีความสูง 40 เซนติเมตร ซึ่งต่ำกว่าระดับข้อเข่าของบุคคลที่มีความสูง 170 เซนติเมตร</p>
+      <ul class="szl">
+        <li><b>ความสูง</b> กล้องและช่องรับขยะอยู่ใกล้พื้น หุ่นยนต์จึงจัดเก็บขยะขนาดเล็กได้โดยที่พนักงานไม่ต้องก้ม</li>
+        <li><b>ความกว้าง</b> ช่วงขากว้างประมาณ 1.5 เท่าของช่วงไหล่ เพื่อช่วยในการทรงตัว จึงต้องใช้ทางเดินกว้างอย่างน้อย 80 เซนติเมตร</li>
+      </ul>
+      <figure class="szt"><svg viewBox="0 0 880 450" role="img" aria-label="ภาพเทียบขนาดด้านบน หุ่นยนต์กว้าง 71 เซนติเมตร ยาว 68 เซนติเมตร ช่วงไหล่ของบุคคลกว้าง 47 เซนติเมตร">
+          <defs><marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1a1410"/></marker></defs>
+          <image href="img/size-robot-top.webp" x="128.0" y="-3.0" width="416.0" height="416.0"/>
+          <image href="img/size-person-top.webp" x="518.0" y="49.0" width="364.0" height="312.0"/>
+          <g class="ar"><path d="M154.4 19.9V390.1"/><path d="M176.4 404.1H531.0"/><path d="M577.8 404.1H822.2"/></g>
+          <text class="b" x="144.4" y="199" text-anchor="end">กว้าง<tspan x="144.4" dy="1.2em">71 ซม.</tspan></text>
+          <text class="b" x="353.7" y="440.1" text-anchor="middle">ยาว 68 ซม.</text>
+          <text class="b" x="700" y="440.1" text-anchor="middle">ช่วงไหล่ 47 ซม.</text>
+        </svg></figure>
+      <p class="src">ขนาดหุ่นยนต์วัดจากแบบจำลองสามมิติในท่ายืน ความสูงนับรวมเสาอากาศ ส่วนบุคคลเป็นแบบจำลองที่กำหนดความสูงไว้ 170 เซนติเมตร</p>
+    </div>
+  </div>
+</section>
+
 <section class="cream" id="parts" data-p="circuit">
   <div class="in">
     <h2>ส่วนประกอบของหุ่นยนต์ CPT-01</h2>
@@ -155,7 +189,7 @@
 <section class="black" id="work" data-p="hex">
   <div class="in">
     <h2>ขั้นตอนการจัดเก็บขยะ</h2>
-    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-function.jpg" data-auto><source src="media/crab-function.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการทำงานของ CPT-01 ความยาว 32 วินาที ไม่มีเสียง</figcaption></figure>
+    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-function.jpg" data-auto><source src="media/crab-function-m.mp4" type="video/mp4" media="(max-width:700px)"><source src="media/crab-function.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการทำงานของ CPT-01 ความยาว 32 วินาที ไม่มีเสียง</figcaption></figure>
     <ol class="steps">
       <li><b>สำรวจ</b> กล้องตรวจหาวัตถุด้านหน้า</li>
       <li><b>จัดเก็บ</b> แขนหนีบและแขนกวาดนำขยะเข้าสู่ช่องรับขยะ</li>
@@ -222,7 +256,7 @@
         <li><b>ตู้ทรัพย์สินสูญหาย</b> เก็บรักษาไว้จนกว่าเจ้าของมารับคืน</li>
       </ol>
     </div>
-    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-station.jpg" data-auto><source src="media/crab-station.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการส่งถุงแยกตามประเภทและการเข้าจอดเพื่อชาร์จ ความยาว 23 วินาที ไม่มีเสียง</figcaption></figure>
+    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-station.jpg" data-auto><source src="media/crab-station-m.mp4" type="video/mp4" media="(max-width:700px)"><source src="media/crab-station.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการส่งถุงแยกตามประเภทและการเข้าจอดเพื่อชาร์จ ความยาว 23 วินาที ไม่มีเสียง</figcaption></figure>
   </div>
 </section>
 
@@ -257,11 +291,11 @@
   <div class="in full">
     <h2>ผังการทำงาน</h2>
     <p class="hint">เลื่อนในแนวนอนเพื่อดูผังทั้งหมด</p>
-    <div class="fl" tabindex="0" role="region" aria-label="ผังการทำงาน"><img src="img/flow_operation.svg" alt="ผังการทำงาน เริ่มปฏิบัติงาน สำรวจตามแผนที่ ตรวจพบวัตถุ จำแนกเป็นขยะ ขยะอันตราย หรือทรัพย์สินสูญหาย คัดแยกลงถุง กลับสถานี ชาร์จ และจัดเก็บขยะอันตรายในรอบเฉพาะ" width="1920" height="1176" loading="lazy"></div>
+    <div class="fl" tabindex="0" role="region" aria-label="ผังการทำงาน"><picture><source media="(max-width:700px)" srcset="img/flow_operation_m.svg" width="500" height="3010"><img src="img/flow_operation.svg" alt="ผังการทำงาน เริ่มปฏิบัติงาน สำรวจตามแผนที่ ตรวจพบวัตถุ จำแนกเป็นขยะ ขยะอันตราย หรือทรัพย์สินสูญหาย คัดแยกลงถุง กลับสถานี ชาร์จ และจัดเก็บขยะอันตรายในรอบเฉพาะ" width="1920" height="1176" loading="lazy"></picture></div>
     <p class="dl"><a href="img/flow_operation.svg" target="_blank" rel="noopener">เปิดภาพขนาดเต็ม</a> <a href="img/flow_operation.pdf" target="_blank" rel="noopener">PDF</a></p>
     <h2>ผังเชิงเทคนิค</h2>
     <p class="hint">เลื่อนในแนวนอนเพื่อดูผังทั้งหมด</p>
-    <div class="fl" tabindex="0" role="region" aria-label="ผังเชิงเทคนิค"><img src="img/flow_technical.svg" alt="ผังเชิงเทคนิค ข้อมูลจากเซนเซอร์เข้าคอมพิวเตอร์ Raspberry Pi 5 ส่งคำสั่งไป ESP32-S3 และเซอร์โว เชื่อมกับคอมพิวเตอร์สถานีและระบบแจ้งทรัพย์สินสูญหาย" width="1920" height="1310" loading="lazy"></div>
+    <div class="fl" tabindex="0" role="region" aria-label="ผังเชิงเทคนิค"><picture><source media="(max-width:700px)" srcset="img/flow_technical_m.svg" width="500" height="2250"><img src="img/flow_technical.svg" alt="ผังเชิงเทคนิค ข้อมูลจากเซนเซอร์เข้าคอมพิวเตอร์ Raspberry Pi 5 ส่งคำสั่งไป ESP32-S3 และเซอร์โว เชื่อมกับคอมพิวเตอร์สถานีและระบบแจ้งทรัพย์สินสูญหาย" width="1920" height="1310" loading="lazy"></picture></div>
     <p class="dl"><a href="img/flow_technical.svg" target="_blank" rel="noopener">เปิดภาพขนาดเต็ม</a> <a href="img/flow_technical.pdf" target="_blank" rel="noopener">PDF</a></p>
   </div>
 </section>
@@ -269,7 +303,7 @@
 <section class="black" id="park" data-p="hex">
   <div class="in">
     <h2>การใช้งานในสวนสาธารณะและข้อจำกัด</h2>
-    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-park.jpg" data-auto><source src="media/crab-park.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการใช้งานของ CPT-01 ความยาว 30 วินาที ไม่มีเสียง</figcaption></figure>
+    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-park.jpg" data-auto><source src="media/crab-park-m.mp4" type="video/mp4" media="(max-width:700px)"><source src="media/crab-park.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการใช้งานของ CPT-01 ความยาว 30 วินาที ไม่มีเสียง</figcaption></figure>
     <dl class="nums lim">
       <div><dt>ความลาดเอียงสูงสุด</dt><dd>10° <small>โหมดทางลาด 15°</small></dd></div>
       <div><dt>ความสูงสิ่งกีดขวางสูงสุด</dt><dd>5 <small>ซม.</small></dd></div>
