@@ -20,3 +20,8 @@ desktop.ini
 !docs/media/*.mp4
 !docs/media/*.jpg
 !docs/cad/renders/*.jpg
+
+# ภาพในเว็บรุ่นปู: ภาพเรนเดอร์ของทีม และภาพถ่ายสัญญาอนุญาต CC BY 2.0 (เครดิตอยู่ท้ายเว็บ)
+!docs/img/*.webp
+!docs/img/*.jpg
+!docs/img/*.pdf
