@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hexapod หุ่นยนต์เก็บขยะอัจฉริยะ</title>
 <meta name="description" content="หุ่นยนต์หกขารุ่น CPT-01 สำหรับจัดเก็บและคัดแยกขยะ บันทึกตำแหน่งขยะอันตราย และปฏิบัติงานร่วมกับสถานีควบคุม">
 <meta property="og:title" content="Hexapod หุ่นยนต์เก็บขยะอัจฉริยะ">
@@ -17,7 +17,8 @@
 <a class="skip" href="#problem">ข้ามไปยังเนื้อหา</a>
 <header class="bar">
   <a class="brand" href="#top">Hexapod</a>
-  <nav aria-label="หัวข้อ">
+  <button class="menu" type="button" id="menu" aria-expanded="false" aria-controls="nav">เมนู</button>
+  <nav id="nav" aria-label="หัวข้อ">
     <a href="#problem">ปัญหา</a><a href="#design">การออกแบบ</a><a href="#work">การทำงาน</a><a href="#station">สถานี</a><a href="#lost">ทรัพย์สินสูญหาย</a><a href="#flow">ผังงาน</a><a href="#next">การพัฒนา</a>
   </nav>
   <i class="prog" aria-hidden="true"></i>
@@ -25,7 +26,7 @@
 
 <main>
 <section class="hero" id="top">
-  <video class="bgv" muted loop playsinline preload="metadata" poster="img/poster-hero.jpg" data-auto aria-hidden="true" tabindex="-1"><source src="media/hero-loop.mp4" type="video/mp4"></video>
+  <video class="bgv" muted loop playsinline preload="metadata" poster="img/poster-hero.jpg" data-auto aria-hidden="true" tabindex="-1"><source src="media/hero-loop-m.mp4" type="video/mp4" media="(max-width:700px)"><source src="media/hero-loop.mp4" type="video/mp4"></video>
   <div class="in">
     <h1>Hexapod<span>หุ่นยนต์เก็บขยะอัจฉริยะ</span></h1>
     <p>หุ่นยนต์หกขารุ่น CPT-01 สำรวจพื้นที่ จัดเก็บและคัดแยกขยะ แล้วนำส่งที่สถานีควบคุม</p>
@@ -155,7 +156,7 @@
 <section class="black" id="work" data-p="hex">
   <div class="in">
     <h2>ขั้นตอนการจัดเก็บขยะ</h2>
-    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-function.jpg" data-auto><source src="media/crab-function.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการทำงานของ CPT-01 ความยาว 32 วินาที ไม่มีเสียง</figcaption></figure>
+    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-function.jpg" data-auto><source src="media/crab-function-m.mp4" type="video/mp4" media="(max-width:700px)"><source src="media/crab-function.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการทำงานของ CPT-01 ความยาว 32 วินาที ไม่มีเสียง</figcaption></figure>
     <ol class="steps">
       <li><b>สำรวจ</b> กล้องตรวจหาวัตถุด้านหน้า</li>
       <li><b>จัดเก็บ</b> แขนหนีบและแขนกวาดนำขยะเข้าสู่ช่องรับขยะ</li>
@@ -222,7 +223,7 @@
         <li><b>ตู้ทรัพย์สินสูญหาย</b> เก็บรักษาไว้จนกว่าเจ้าของมารับคืน</li>
       </ol>
     </div>
-    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-station.jpg" data-auto><source src="media/crab-station.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการส่งถุงแยกตามประเภทและการเข้าจอดเพื่อชาร์จ ความยาว 23 วินาที ไม่มีเสียง</figcaption></figure>
+    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-station.jpg" data-auto><source src="media/crab-station-m.mp4" type="video/mp4" media="(max-width:700px)"><source src="media/crab-station.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการส่งถุงแยกตามประเภทและการเข้าจอดเพื่อชาร์จ ความยาว 23 วินาที ไม่มีเสียง</figcaption></figure>
   </div>
 </section>
 
@@ -257,11 +258,11 @@
   <div class="in full">
     <h2>ผังการทำงาน</h2>
     <p class="hint">เลื่อนในแนวนอนเพื่อดูผังทั้งหมด</p>
-    <div class="fl" tabindex="0" role="region" aria-label="ผังการทำงาน"><img src="img/flow_operation.svg" alt="ผังการทำงาน เริ่มปฏิบัติงาน สำรวจตามแผนที่ ตรวจพบวัตถุ จำแนกเป็นขยะ ขยะอันตราย หรือทรัพย์สินสูญหาย คัดแยกลงถุง กลับสถานี ชาร์จ และจัดเก็บขยะอันตรายในรอบเฉพาะ" width="1920" height="1176" loading="lazy"></div>
+    <div class="fl" tabindex="0" role="region" aria-label="ผังการทำงาน"><picture><source media="(max-width:700px)" srcset="img/flow_operation_m.svg" width="500" height="3010"><img src="img/flow_operation.svg" alt="ผังการทำงาน เริ่มปฏิบัติงาน สำรวจตามแผนที่ ตรวจพบวัตถุ จำแนกเป็นขยะ ขยะอันตราย หรือทรัพย์สินสูญหาย คัดแยกลงถุง กลับสถานี ชาร์จ และจัดเก็บขยะอันตรายในรอบเฉพาะ" width="1920" height="1176" loading="lazy"></picture></div>
     <p class="dl"><a href="img/flow_operation.svg" target="_blank" rel="noopener">เปิดภาพขนาดเต็ม</a> <a href="img/flow_operation.pdf" target="_blank" rel="noopener">PDF</a></p>
     <h2>ผังเชิงเทคนิค</h2>
     <p class="hint">เลื่อนในแนวนอนเพื่อดูผังทั้งหมด</p>
-    <div class="fl" tabindex="0" role="region" aria-label="ผังเชิงเทคนิค"><img src="img/flow_technical.svg" alt="ผังเชิงเทคนิค ข้อมูลจากเซนเซอร์เข้าคอมพิวเตอร์ Raspberry Pi 5 ส่งคำสั่งไป ESP32-S3 และเซอร์โว เชื่อมกับคอมพิวเตอร์สถานีและระบบแจ้งทรัพย์สินสูญหาย" width="1920" height="1310" loading="lazy"></div>
+    <div class="fl" tabindex="0" role="region" aria-label="ผังเชิงเทคนิค"><picture><source media="(max-width:700px)" srcset="img/flow_technical_m.svg" width="500" height="2250"><img src="img/flow_technical.svg" alt="ผังเชิงเทคนิค ข้อมูลจากเซนเซอร์เข้าคอมพิวเตอร์ Raspberry Pi 5 ส่งคำสั่งไป ESP32-S3 และเซอร์โว เชื่อมกับคอมพิวเตอร์สถานีและระบบแจ้งทรัพย์สินสูญหาย" width="1920" height="1310" loading="lazy"></picture></div>
     <p class="dl"><a href="img/flow_technical.svg" target="_blank" rel="noopener">เปิดภาพขนาดเต็ม</a> <a href="img/flow_technical.pdf" target="_blank" rel="noopener">PDF</a></p>
   </div>
 </section>
@@ -269,7 +270,7 @@
 <section class="black" id="park" data-p="hex">
   <div class="in">
     <h2>การใช้งานในสวนสาธารณะและข้อจำกัด</h2>
-    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-park.jpg" data-auto><source src="media/crab-park.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการใช้งานของ CPT-01 ความยาว 30 วินาที ไม่มีเสียง</figcaption></figure>
+    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-park.jpg" data-auto><source src="media/crab-park-m.mp4" type="video/mp4" media="(max-width:700px)"><source src="media/crab-park.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการใช้งานของ CPT-01 ความยาว 30 วินาที ไม่มีเสียง</figcaption></figure>
     <dl class="nums lim">
       <div><dt>ความลาดเอียงสูงสุด</dt><dd>10° <small>โหมดทางลาด 15°</small></dd></div>
       <div><dt>ความสูงสิ่งกีดขวางสูงสุด</dt><dd>5 <small>ซม.</small></dd></div>
