@@ -2,767 +2,315 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="ขยะเดินได้: หุ่นยนต์ 6 ขาเดินเร็วด้วย CPG + DRL ตรวจจับขยะด้วย AI Vision คีบ/ตักลงถังท้าย และปรับสมดุลเองเมื่อหนักขึ้น พร้อมโมเดล 3D แบบร่าง และงบน้ำหนัก">
-<title>ขยะเดินได้</title>
-<meta name="claude:search" content="หน้าสรุปโปรเจกต์หุ่นยนต์แมงมุมหกขาเก็บขยะ พร้อมโมเดล 3D ที่เดินเองได้ ใช้ AI จำลองการตรวจจับและแยกขยะลงถุงที่ก้น ปรับ gait ความยาวก้าว และความสูงลำตัวได้ มีตารางคำนวณแรงบิด เสถียรภาพ ความเร็ว พลังงาน และรายการชิ้นส่วนแบบ hexapod robot simulator">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* VOICE work-ish project pitch: clear, engineered, a little playful
-   IDEA a municipal waste-sorting machine: Thai bin colours (yellow/blue/green/red) as the working palette
-   PICTURE the live 3D spider robot walking, detecting, picking and sorting trash into its abdomen bag
-   COLOUR deep bin-green band, white ground, yellow accent, blue/green/red as category colours only
-   TYPE Kanit display + IBM Plex Sans Thai text
-   LAYOUT laptop: title row, then sim (left) + control panel (right); phone: title, sim, controls stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1411);--ink:light-dark(#12201a,#e6eee8);--mut:light-dark(#53635b,#9db0a6);--line:light-dark(#dde4de,#243129);--panel:light-dark(#f2f6f2,#131d18);--band:light-dark(#0e4a33,#0a2a1e);--bandink:#f1f6ef;--bandmut:#a9c7b6;--bandpanel:light-dark(#0b3c29,#081f16);--yel:#ffc61a;--rec:#e9ad00;--gen:#2f6fe0;--org:#2f9e44;--haz:#e0313f;--scene:light-dark(#dfe4dc,#1a221e);--ground:light-dark(#cfd6cb,#202a25);--grid:light-dark(#b9c2b5,#2c3832)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Kanit,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:0}
-h1{font-size:clamp(40px,6vw,64px)}
-h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:.4em}
-h3{font-size:19px;margin-bottom:.3em}
-p{margin:.4em 0 .8em}
-a{color:inherit}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-.hero{background:var(--band);color:var(--bandink);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 32px)}
-.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:20px}
-.lead{max-width:62ch;color:var(--bandmut);font-size:17px;margin:.5em 0 0}
-.lead b{color:var(--bandink)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:4px 10px;border-radius:99px;background:var(--bandpanel);white-space:nowrap}
-.chip i{width:10px;height:10px;border-radius:3px;background:var(--c)}
-.sim{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px}
-.stage{position:relative;height:clamp(380px,64vh,640px);border-radius:14px;overflow:hidden;background:var(--scene);touch-action:none}
-.stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
-.hud{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
-.hud span{background:rgba(10,20,15,.82);color:#f1f6ef;font-size:14px;padding:5px 10px;border-radius:8px}
-.hud .alert{background:rgba(224,49,63,.92)}
-.hint{position:absolute;right:12px;bottom:10px;font-size:13px;color:#33433b;background:rgba(255,255,255,.7);padding:2px 8px;border-radius:6px;pointer-events:none}
-.det{position:absolute;border:2px solid var(--c);border-radius:4px;pointer-events:none;transform:translate(-50%,-50%)}
-.det span{position:absolute;left:-2px;bottom:100%;margin-bottom:2px;background:var(--c);color:#fff;font-size:13px;line-height:1.3;padding:2px 6px;border-radius:4px 4px 4px 0;white-space:nowrap}
-.panel{background:var(--bandpanel);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px;color:var(--bandink)}
-.lab{font-size:14px;color:var(--bandmut);margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
-.lab output{color:var(--bandink);font-weight:600;white-space:nowrap}
-.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:rgba(0,0,0,.25);padding:4px;border-radius:10px}
-.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.seg button{font:inherit;font-size:14px;border:0;border-radius:7px;padding:8px 4px;min-height:38px;background:transparent;color:var(--bandink);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--yel);color:#1b1500;font-weight:600}
-.seg button:focus-visible,.pad button:focus-visible,.btn:focus-visible{outline:2px solid var(--yel);outline-offset:2px}
-input[type=range]{width:100%;accent-color:var(--yel);height:28px;margin:0}
-.ro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.ro div{background:rgba(0,0,0,.22);border-radius:8px;padding:6px 10px}
-.ro small{display:block;font-size:13px;color:var(--bandmut)}
-.ro b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#gc{width:100%;height:118px;display:block}
-.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.bin{background:rgba(0,0,0,.22);border-radius:8px;padding:6px 8px;font-size:13px}
-.bin .bar{height:6px;background:rgba(255,255,255,.12);border-radius:3px;margin-top:4px;overflow:hidden}
-.bin .bar i{display:block;height:100%;width:0;background:var(--c);transition:width .3s}
-.bin b{font-size:17px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.btn{font:inherit;font-size:14px;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--bandink);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
-.btn:hover{background:rgba(255,255,255,.08)}
-.pad{display:grid;grid-template-columns:repeat(3,48px);gap:4px;justify-content:center}
-.pad button{height:44px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:var(--bandink);font-size:18px;cursor:pointer;touch-action:none}
-.pad button:active{background:var(--yel);color:#1b1500}
-.spec{font-size:13px;color:var(--bandmut);margin-top:10px}
-.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;position:relative;margin-top:18px}
-.flow::before{content:"";position:absolute;left:8%;right:8%;top:17px;height:4px;background:var(--band);border-radius:2px}
-.st{position:relative;padding:0 10px;text-align:left}
-.st .dot{width:38px;height:38px;border-radius:50%;background:var(--bg);border:4px solid var(--band);display:grid;place-items:center;font-weight:600;font-family:Kanit;position:relative}
-.st:nth-child(2) .dot,.st:nth-child(3) .dot{border-color:var(--yel)}
-.st h3{margin-top:10px;font-size:18px}
-.st p{font-size:15px;color:var(--mut);margin:0}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.card{background:var(--panel);border-radius:12px;padding:18px 20px}
-.big{font-family:Kanit;font-size:clamp(30px,4vw,42px);line-height:1;white-space:nowrap}
-.big small{font-size:16px;color:var(--mut);font-family:"IBM Plex Sans Thai"}
-.mut{color:var(--mut)}
-.tq{display:flex;flex-direction:column;gap:10px;margin-top:14px}
-.tq .r{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:15px}
-.tq .tr{position:relative;height:22px;background:var(--panel);border-radius:4px}
-.tq .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--band)}
-.tq .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.tq .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--haz)}
-.tq .mk.s{background:var(--rec)}
-.axis{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;font-size:13px;color:var(--mut)}
-.axis div{position:relative;height:18px}
-.axis span{position:absolute;transform:translateX(-50%)}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-top:10px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600;font-size:14px;color:var(--mut)}
-td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
-pre{background:var(--panel);border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.55;overflow-x:auto;margin:0}
-ul{padding-left:1.2em;margin:.4em 0}
-li{margin:.25em 0}
-.src{columns:2;column-gap:32px;font-size:14px;color:var(--mut)}
-.src a{overflow-wrap:anywhere}
-.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;background:var(--panel);color:var(--mut);margin-left:6px;vertical-align:2px}
-.mb{display:flex;flex-direction:column;gap:9px}
-.mb .r{display:grid;grid-template-columns:120px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:15px}
-.mb .tr{height:20px;background:var(--bg);border-radius:4px;overflow:hidden}
-.mb .tr i{display:block;height:100%;background:#6b8f7c}
-.mb .r:first-child .tr i{background:var(--band)}
-.mb.cost .tr i{background:var(--yel)}
-.mb .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
-.gal figure{flex:0 0 min(86%,760px);margin:0;scroll-snap-align:start}
-.gal img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
-.gal figcaption{font-size:14px;color:var(--mut);margin-top:6px}
-.btn2{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
-.btn2:hover{border-color:var(--mut)}
-code{font-size:.92em;background:var(--panel);padding:1px 5px;border-radius:4px}
-@media(max-width:980px){.sim{grid-template-columns:minmax(0,1fr)}.panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.panel>.wide{grid-column:1/-1}}
-@media(max-width:860px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:24px}.flow::before{display:none}.src{columns:1}}
-@media(max-width:600px){.panel{display:flex}.stage{height:min(62svh,460px)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.tq .r,.axis{grid-template-columns:96px minmax(0,1fr) 54px;font-size:14px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);flex:none}}
-@media(prefers-reduced-motion:reduce){.bin .bar i{transition:none}}
-</style>
-<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hexapod หุ่นยนต์เก็บขยะอัจฉริยะ</title>
+<meta name="description" content="แนวคิดหุ่นยนต์ปูหกขา เก็บและแยกขยะ จำตำแหน่งขยะอันตราย และทำงานร่วมกับสถานี">
+<meta property="og:title" content="Hexapod หุ่นยนต์เก็บขยะอัจฉริยะ">
+<meta property="og:description" content="แนวคิดหุ่นยนต์ปูหกขา เก็บและแยกขยะ จำตำแหน่งขยะอันตราย และทำงานร่วมกับสถานี">
+<meta property="og:image" content="img/poster-hero.jpg">
+<meta name="theme-color" content="#1a1410">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 2h14l7 14-7 14H9L2 16z' fill='%23ff6a13'/%3E%3Cpath d='M8 13l7 4H9zM24 13l-7 4h6z' fill='%231a1410'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/kanit-thai-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="band hero">
-<div class="wrap">
- <div class="top">
-  <div>
-   <h1>ขยะเดินได้</h1>
-   <p class="lead">หุ่นยนต์ 6 ขาอัตโนมัติที่ <b>วิ่งสำรวจได้เร็วและนุ่มนวลด้วย CPG + DRL</b> ตรวจจับขยะด้วย AI Vision แล้วคีบหรือตักขยะลง <b>ถังท้าย</b> ที่แบ่งช่องตามสีถังขยะ และ <b>ปรับสมดุลการเดินเองเมื่อขยะหนักขึ้น</b></p>
-  </div>
-  <div class="chips" aria-label="ประเภทขยะ">
-   <span class="chip" style="--c:var(--rec)"><i></i>รีไซเคิล</span>
-   <span class="chip" style="--c:var(--gen)"><i></i>ทั่วไป</span>
-   <span class="chip" style="--c:var(--org)"><i></i>อินทรีย์</span>
-   <span class="chip" style="--c:var(--haz)"><i></i>อันตราย (ไม่หยิบ แต่แจ้งเตือน)</span>
-  </div>
- </div>
-
- <div class="sim">
-  <div class="stage" id="stage">
-   <div class="hud"><span id="st">กำลังโหลดโมเดล 3D…</span><span id="hz" class="alert" hidden></span><span id="bl" hidden></span></div>
-   <div class="hint">ลากเพื่อหมุนกล้อง · เลื่อนเพื่อซูม</div>
-  </div>
-
-  <aside class="panel" aria-label="ควบคุมการจำลอง">
-   <div>
-    <div class="lab">โหมด</div>
-    <div class="seg two" id="mode">
-     <button id="m-auto" aria-pressed="true" data-m="auto">เก็บขยะอัตโนมัติ</button>
-     <button id="m-free" aria-pressed="false" data-m="free">บังคับเอง</button>
-    </div>
-   </div>
-   <div id="padbox" hidden>
-    <div class="lab">ปุ่มบังคับ (หรือใช้คีย์ W A S D)</div>
-    <div class="pad">
-     <span></span><button data-k="w" aria-label="เดินหน้า">▲</button><span></span>
-     <button data-k="a" aria-label="เลี้ยวซ้าย">◀</button><button data-k="s" aria-label="ถอยหลัง">▼</button><button data-k="d" aria-label="เลี้ยวขวา">▶</button>
-    </div>
-   </div>
-   <div>
-    <div class="lab">ปรับสมดุลอัตโนมัติ (จำลองนโยบาย DRL)</div>
-    <div class="seg two" id="bal">
-     <button aria-pressed="true" data-b="1">เปิด</button>
-     <button aria-pressed="false" data-b="0">ปิด</button>
-    </div>
-   </div>
-   <div>
-    <div class="lab">รูปแบบการเดิน (gait ของ CPG)</div>
-    <div class="seg" id="gait">
-     <button aria-pressed="true" data-g="tripod">Tripod</button>
-     <button aria-pressed="false" data-g="ripple">Ripple</button>
-     <button aria-pressed="false" data-g="wave">Wave</button>
-    </div>
-   </div>
-   <div class="wide">
-    <div class="lab">เฟสของ CPG 6 ขา <span>ขาว = แตะพื้น · เหลือง = ยกขา</span></div>
-    <canvas id="gc" aria-label="แผนภาพจังหวะขาทั้ง 6 ขา"></canvas>
-   </div>
-   <div>
-    <label class="lab" for="rS">ความยาวก้าว S <output id="oS">80 mm</output></label>
-    <input type="range" id="rS" min="20" max="100" step="5" value="80">
-    <label class="lab" for="rT">เวลา 1 รอบก้าว T <output id="oT">1.0 s</output></label>
-    <input type="range" id="rT" min="0.5" max="2" step="0.1" value="1">
-   </div>
-   <div>
-    <label class="lab" for="rH">ความสูงลำตัว <output id="oH">120 mm</output></label>
-    <input type="range" id="rH" min="105" max="150" step="5" value="120">
-    <label class="lab" for="rL">ยกขาสูง <output id="oL">40 mm</output></label>
-    <input type="range" id="rL" min="15" max="60" step="5" value="40">
-   </div>
-   <div class="ro wide">
-    <div><small>ความเร็ว v = S/(β·T)</small><b id="rv">–</b></div>
-    <div><small>ขาที่แตะพื้น</small><b id="rn">–</b></div>
-    <div><small>ระยะเสถียร SSM</small><b id="rs">–</b></div>
-    <div><small>แรงบิดต้นขา RF</small><b id="rq">–</b></div>
-    <div><small>มุมขา RF θ1 / θ2 / θ3</small><b id="rt">–</b></div>
-    <div><small>น้ำหนักรวม</small><b id="rm">–</b></div>
-   </div>
-   <div class="wide">
-    <div class="lab">ถังท้าย (load cell) <span id="tot">เก็บไปแล้ว 0 ชิ้น</span></div>
-    <div class="bins">
-     <div class="bin" style="--c:var(--rec)">รีไซเคิล<br><b id="b-rec">0</b><div class="bar"><i id="g-rec"></i></div></div>
-     <div class="bin" style="--c:var(--gen)">ทั่วไป<br><b id="b-gen">0</b><div class="bar"><i id="g-gen"></i></div></div>
-     <div class="bin" style="--c:var(--org)">อินทรีย์<br><b id="b-org">0</b><div class="bar"><i id="g-org"></i></div></div>
-    </div>
-   </div>
-   <div class="row wide">
-    <button class="btn" id="play">หยุดชั่วคราว</button>
-    <button class="btn" id="reset">เริ่มใหม่</button>
-   </div>
-  </aside>
- </div>
- <p class="spec">ขนาดตามต้นแบบ CAD: coxa 50 / femur 85 / tibia 135 mm · สะโพกสูง 120 mm (ต่ำสุด 105) · ตัวหนัก 3.44 kg · แบตอยู่ใต้ลำตัว · กล้องอยู่หน้าตัว ก้มลง 35° · ถังท้าย 3 ช่อง 1.99 L อยู่ที่ x = −127…−277 mm · การตรวจจับของ AI และการปรับสมดุลในโมเดลเป็นการจำลองแบบง่าย ไม่ใช่นโยบาย DRL จริง</p>
-</div>
+<a class="skip" href="#problem">ข้ามไปเนื้อหา</a>
+<header class="bar">
+  <a class="brand" href="#top">Hexapod</a>
+  <nav aria-label="หัวข้อ">
+    <a href="#problem">ปัญหา</a><a href="#design">การออกแบบ</a><a href="#work">การทำงาน</a><a href="#station">สถานี</a><a href="#lost">ของหาย</a><a href="#flow">ผังงาน</a><a href="#next">พัฒนาต่อ</a>
+  </nav>
+  <i class="prog" aria-hidden="true"></i>
 </header>
 
-<section class="band">
-<div class="wrap">
- <h2>เร็ว นุ่ม แม่น และไม่ล้มเมื่อถังหนักขึ้น</h2>
- <div class="grid3">
-  <div class="card"><h3>CPG + DRL: เร็วและนุ่ม</h3><p>ใช้ CPG (Hopf oscillator ขาละ 1 ตัว) สร้างจังหวะขาเป็นวงรีที่ต่อเนื่อง ไม่กระตุก ส่วนนโยบาย DRL จะปรับความถี่ แอมพลิจูด และท่าลำตัว 50 ครั้งต่อวินาที ถ้า DRL ผิดพลาด หุ่นยังเดินต่อด้วย CPG ค่าเริ่มต้นได้</p></div>
-  <div class="card"><h3>AI Vision: แม่นยำ</h3><p>Raspberry Pi AI Camera ตรวจจับขยะในตัวกล้องเองโดยไม่กิน CPU ของ Pi หุ่นจะหยุดยืนครบ 6 ขาเพื่อยืนยันผล (ความมั่นใจ ≥ 0.6) ก่อนใช้แขน 3 ข้อคีบหรือตักขยะ</p></div>
-  <div class="card"><h3>ปรับสมดุลเอง</h3><p>Load cell ชั่งน้ำหนักขยะในถัง แล้ว DRL จะเลื่อนลำตัวไปข้างหน้าและเปลี่ยนท่าเดินจาก tripod เป็น ripple เมื่อหนักขึ้น ลองดูได้ในโมเดลด้านบน (เปิด "ปรับสมดุลอัตโนมัติ" ไว้ แล้วดูค่า SSM)</p></div>
- </div>
- <div class="flow">
-  <div class="st"><div class="dot">1</div><h3>สำรวจ</h3><p>CPG เดิน tripod เร็ว กล้องสแกนไปข้างหน้า</p></div>
-  <div class="st"><div class="dot">2</div><h3>AI Vision</h3><p>แยก 4 คลาสตามสีถัง แล้วหาตำแหน่งบนพื้น</p></div>
-  <div class="st"><div class="dot">3</div><h3>เข้าใกล้</h3><p>DRL ลดความเร็ว แล้วหยุดในระยะแขน 205 mm</p></div>
-  <div class="st"><div class="dot">4</div><h3>คีบ / ตัก</h3><p>แขน 3 ข้อใช้ IK ส่วนปากคีบแบบช้อนตักเศษเล็กได้</p></div>
-  <div class="st"><div class="dot">5</div><h3>แยก + ชั่ง</h3><p>รางหมุนเลือกช่อง แล้ว load cell อัปเดตน้ำหนัก</p></div>
-  <div class="st"><div class="dot">6</div><h3>ปรับตัว</h3><p>เลื่อนลำตัวและเปลี่ยน gait ตามน้ำหนัก ถ้าถังเต็มจะกลับฐาน</p></div>
- </div>
-</div>
-</section>
-
-<section class="band" style="background:var(--panel)" id="video">
-<div class="wrap">
- <h2>คลิปการทำงาน 84 วินาที</h2>
- <p class="mut" style="max-width:76ch">ภาพเคลื่อนไหวจากโมเดล CAD จริง แสดง 5 ขั้นตอน ได้แก่ เดินสำรวจ, AI ตรวจจับขยะ, คีบขึ้นจากพื้น, แยกลงถังตามประเภท และปรับสมดุลเมื่อถังหนักขึ้น ตามด้วยประโยชน์ของโปรเจกต์ · <a href="media/walking_trash_workflow.mp4" download>ดาวน์โหลด MP4 (720p, 7 MB)</a></p>
- <video controls preload="none" playsinline poster="media/poster.jpg" style="display:block;width:100%;max-width:1100px;aspect-ratio:16/9;border-radius:12px;background:#000"><source src="media/walking_trash_workflow.mp4" type="video/mp4">เบราว์เซอร์นี้เล่นวิดีโอไม่ได้ <a href="media/walking_trash_workflow.mp4">ดาวน์โหลดไฟล์</a></video>
-</div>
-</section>
-
-<section class="band" id="cad">
-<div class="wrap">
- <h2>ต้นแบบ CAD ประกอบครบทุกชิ้น ตรวจการชนแล้ว</h2>
- <p class="mut" style="max-width:76ch">โมเดล 3D แบบพารามิเตอร์ (CadQuery) มีชิ้นส่วนพิมพ์ 22 แบบ และชิ้นส่วนสำเร็จรูปทุกตัว ไม่พบการชนกันใน 3 ท่าหลัก 12 กรณีช่วงขา และ 12 กรณีช่วงหมุนแขน · <a href="cad/">เปิดตัวดูโมเดล 3D (หมุน ซูม สลับท่า ซ่อนกลุ่มชิ้นส่วน)</a> · <a href="cad/walking_trash_cad.zip">ดาวน์โหลดไฟล์ STEP/STL (4 MB)</a> · สคริปต์อยู่ที่ <code>cad/build_cad.py</code></p>
- <div class="gal" id="gal2">
-  <figure><a href="cad/renders/1_iso_rest.jpg"><img src="cad/renders/1_iso_rest.jpg" alt="ต้นแบบ CAD มุมเฉียง ท่ายืน แขนพับเก็บ" loading="lazy"></a><figcaption>ท่ายืน แขนพับเก็บ</figcaption></figure>
-  <figure><a href="cad/renders/2_side_reach.jpg"><img src="cad/renders/2_side_reach.jpg" alt="ต้นแบบ CAD มุมข้าง แขนคีบขยะที่พื้น" loading="lazy"></a><figcaption>มุมข้าง คีบขยะที่พื้น</figcaption></figure>
-  <figure><a href="cad/renders/3_dump.jpg"><img src="cad/renders/3_dump.jpg" alt="ต้นแบบ CAD แขนเทขยะลงถังท้าย" loading="lazy"></a><figcaption>เทขยะลงถังท้าย</figcaption></figure>
-  <figure><a href="cad/renders/4_top.jpg"><img src="cad/renders/4_top.jpg" alt="ต้นแบบ CAD มุมบน" loading="lazy"></a><figcaption>มุมบน</figcaption></figure>
- </div>
- <h3 style="margin-top:26px">สิ่งที่เปลี่ยนจากแบบร่างเดิมเพื่อให้ประกอบได้จริง</h3>
- <div class="scroll"><table class="stack"><thead><tr><th>ส่วน</th><th>แบบร่างเดิม</th><th>ต้นแบบ CAD</th><th>เหตุผล</th></tr></thead><tbody>
-  <tr><td data-l="ส่วน">แบตเตอรี่</td><td data-l="เดิม">ระหว่างแผ่นลำตัว x = +60</td><td data-l="CAD">ถาดใต้แผ่นล่าง x = +50</td><td data-l="เหตุผล">แบตยาว 138 mm วางระหว่าง servo coxa หน้าไม่พอ</td></tr>
-  <tr><td data-l="ส่วน">ถังท้าย</td><td data-l="เดิม">x0 = −110</td><td data-l="CAD">x0 = −127 ด้านหน้าเรียวเหลือ 90 mm · 1.99 L</td><td data-l="เหตุผล">ให้ขาหลังหมุนได้โดยไม่ชนถัง</td></tr>
-  <tr><td data-l="ส่วน">กล้อง AI</td><td data-l="เดิม">บนหัว x = 168</td><td data-l="CAD">หน้าตัวระหว่างแผ่น x = 134 ก้มลง 35°</td><td data-l="เหตุผล">แนวแขนตอนคีบผ่านตำแหน่งเดิม</td></tr>
-  <tr><td data-l="ส่วน">แกนไหล่</td><td data-l="เดิม">z = 38</td><td data-l="CAD">z = 44</td><td data-l="เหตุผล">ให้ servo ไหล่พ้นจานหมุน</td></tr>
-  <tr><td data-l="ส่วน">ท่าพับแขน</td><td data-l="เดิม">(80, 20)</td><td data-l="CAD">(95, 75)</td><td data-l="เหตุผล">ท่าเดิมพับศอกเกินขีดจำกัด</td></tr>
-  <tr><td data-l="ส่วน">น้ำหนัก</td><td data-l="เดิม">3.18 kg</td><td data-l="CAD">3.44 kg (ถังเต็ม 3.94 kg)</td><td data-l="เหตุผล">นับชิ้นส่วนจริงครบทุกชิ้น</td></tr>
- </tbody></table></div>
- <h3 style="margin-top:26px">ขีดจำกัดที่ต้องตั้งในซอฟต์แวร์</h3>
- <div class="scroll"><table class="stack"><thead><tr><th>ข้อจำกัด</th><th>ค่า</th></tr></thead><tbody>
-  <tr><td data-l="ข้อจำกัด">ขาหลังหมุนเข้าหาถัง</td><td data-l="ค่า">≤ 20° (ชนจริงที่ 25°) · ก้าว tripod 80 mm ใช้ราว ±15°</td></tr>
-  <tr><td data-l="ข้อจำกัด">ขาข้างเคียงหมุนเข้าหากัน</td><td data-l="ค่า">≤ 20° ต่อขา</td></tr>
-  <tr><td data-l="ข้อจำกัด">มุมเข่า / มุมศอกแขน</td><td data-l="ค่า">≥ −135° / ≥ −125°</td></tr>
-  <tr><td data-l="ข้อจำกัด">ความสูงสะโพก H</td><td data-l="ค่า">≥ 105 mm (ที่ 90 mm ถังแตะพื้น)</td></tr>
- </tbody></table></div>
- <p class="mut" style="font-size:14px">ค่าที่ยังเป็นค่าประมาณ (ตำแหน่งแกน ST3215, ขนาด horn, รูยึดบอร์ด) ต้องตรวจกับไฟล์ STEP ทางการหรือของจริงก่อนพิมพ์ชิ้นส่วน</p>
-</div>
-</section>
-
-<section class="band" style="background:var(--panel)">
-<div class="wrap">
- <h2>น้ำหนักรวม 3.44 kg (ถังเต็ม 3.94 kg) · servo คิดเป็น 43%</h2>
- <p class="mut" style="max-width:76ch">น้ำหนักของ servo มาจากผู้ผลิต ชิ้นพิมพ์คิดจากปริมาตร × 1.27 g/cm³ (PETG) × สัดส่วนเนื้อ ส่วนที่เหลือเป็นค่าประมาณ ตัวเลขชุดนี้คำนวณจากโมเดล CAD ที่ประกอบครบทุกชิ้น (<code>cad/build_cad.py</code>) จึงสูงกว่าแบบร่างเดิม 0.26 kg</p>
- <div class="grid2">
-  <div class="mb" id="mb"></div>
-  <div class="grid2" style="gap:16px">
-   <div class="card"><div class="mut">CoG แกน x (+ = ไปทางหัว)</div><div class="big">−3 → −30 <small>mm</small></div><p class="mut" style="margin:6px 0 0">ถังว่าง → ถังเต็ม 500 g · แบตอยู่ใต้ลำตัวที่ x = +50 เพื่อถ่วงด้านหน้า</p></div>
-   <div class="card"><div class="mut">SSM tripod ถังเต็ม</div><div class="big">41 <small>mm</small></div><p class="mut" style="margin:6px 0 0">พอเปิดปรับสมดุล (เลื่อนลำตัวไปหน้าราว 27 mm) จะกลับเป็น 68 mm</p></div>
-   <div class="card"><div class="mut">femur แย่สุด (mg/2)</div><div class="big">17.2 → 19.7 <small>kg·cm</small></div><p class="mut" style="margin:6px 0 0">ST3215 30 kg·cm เผื่อ ×1.7 → ×1.5 · ถ้าใช้ ripple เหลือ 9.8</p></div>
-   <div class="card"><div class="mut">ความเร็วสูงสุดทางทฤษฎี</div><div class="big">0.51 <small>m/s</small></div><p class="mut" style="margin:6px 0 0">tripod ก้าว 80 mm · ของจริงน่าจะได้ 0.2–0.3 m/s</p></div>
+<main>
+<section class="hero" id="top">
+  <video class="bgv" muted loop playsinline preload="metadata" poster="img/poster-hero.jpg" data-auto aria-hidden="true" tabindex="-1"><source src="media/hero-loop.mp4" type="video/mp4"></video>
+  <div class="in">
+    <h1>Hexapod<span>หุ่นยนต์เก็บขยะอัจฉริยะ</span></h1>
+    <p>หุ่นยนต์ปูหกขา เดินหาขยะ แยกลงถุง และนำกลับไปส่งที่สถานี</p>
+    <div class="btns"><a class="btn" href="#work">ดูการทำงาน</a><button class="btn line" type="button" id="bgp" aria-pressed="false">หยุดภาพพื้นหลัง</button></div>
   </div>
- </div>
- <h3 style="margin-top:30px">แรงบิดต้นขาเทียบกับ servo (kg·cm)</h3>
- <div class="tq" id="tq"></div>
- <div class="axis"><span></span><div id="ax"></div><span></span></div>
- <div class="legend"><span><i style="background:var(--rec)"></i>ripple ถังเต็ม (mg/4): 9.8</span><span><i style="background:var(--haz)"></i>tripod แย่สุด (mg/2): ถังว่าง 17.2, ถังเต็ม 19.7</span></div>
-</div>
 </section>
 
-<section class="band">
-<div class="wrap">
- <h2>ราคาประมาณ 26,267–34,768 บาท (servo คิดเป็นกว่าครึ่ง)</h2>
- <p class="mut" style="max-width:76ch">คิดที่ 33 บาท/USD และบวกค่าส่ง + VAT นำเข้า 10–20% สำหรับของที่ต้องสั่งจากต่างประเทศ ราคา servo, Pi และกล้องอ้างอิงผู้ผลิต ส่วนของชิ้นเล็กเป็นค่าประมาณ รวมเครื่องมือ (ที่ชาร์จ LiPo) และ servo สำรอง 2 ตัวแล้วเป็น 28,815–38,910 บาท · รายการเต็มอยู่ใน <code>design/cost_budget.csv</code></p>
- <div class="grid2">
-  <div class="mb cost"><div class="r"><span>Servo</span><div class="tr"><i style="margin-left:85.5%;width:14.5%"></i></div><span class="v">15,897–18,584</span></div><div class="r"><span>คอมพิวเตอร์ + กล้อง</span><div class="tr"><i style="margin-left:31.2%;width:7.8%"></i></div><span class="v">5,789–7,235</span></div><div class="r"><span>วัสดุพิมพ์ + ฮาร์ดแวร์</span><div class="tr"><i style="margin-left:10.9%;width:8.9%"></i></div><span class="v">2,018–3,670</span></div><div class="r"><span>ไฟฟ้า</span><div class="tr"><i style="margin-left:8.2%;width:8.6%"></i></div><span class="v">1,516–3,119</span></div><div class="r"><span>เครื่องมือ (ถ้ายังไม่มี)</span><div class="tr"><i style="margin-left:5.7%;width:7.3%"></i></div><span class="v">1,050–2,400</span></div><div class="r"><span>บอร์ด + เซนเซอร์</span><div class="tr"><i style="margin-left:5.6%;width:6.0%"></i></div><span class="v">1,047–2,160</span></div><div class="r"><span>อะไหล่สำรอง (แนะนำ)</span><div class="tr"><i style="margin-left:8.1%;width:1.3%"></i></div><span class="v">1,498–1,742</span></div></div>
-  <div class="grid2" style="gap:16px">
-   <div class="card"><div class="mut">Servo 21 ตัว (ST3215 + HS)</div><div class="big">≈ 16–19k <small>บาท</small></div><p class="mut" style="margin:6px 0 0">$21.99 ต่อตัวที่ Waveshare · สั่งพร้อมกันทีเดียวจะประหยัดค่าส่ง</p></div>
-   <div class="card"><div class="mut">Pi 5 + AI Camera</div><div class="big">≈ 5.4–6.5k <small>บาท</small></div><p class="mut" style="margin:6px 0 0">ราคา Pi 5 ขึ้นหลายรอบในปี 2026 เพราะแรมแพง</p></div>
-   <div class="card"><div class="mut">ถ้าอยากลดงบ</div><div class="big">−2–3k <small>บาท</small></div><p class="mut" style="margin:6px 0 0">เปลี่ยนเป็น Camera Module 3 (รันโมเดลบน Pi แทน) และใช้ MPU6050 แทน BNO085</p></div>
-   <div class="card"><div class="mut">เทียบหุ่นสำเร็จรูป</div><div class="big">≈ 14.5k <small>บาท</small></div><p class="mut" style="margin:6px 0 0">HexArth $439.99 ไม่มีแขน ถัง แบต และ Pi</p></div>
+<section class="ink" id="problem" data-p="litter">
+  <div class="in">
+    <h2>ขยะเพิ่มขึ้น แต่ขยะอันตรายส่วนใหญ่ยังไม่ได้กำจัดอย่างถูกวิธี</h2>
+    <div class="mosaic">
+      <figure class="m1"><img src="img/photo-bin.jpg" alt="ถังขยะริมถนนถูกเผาและล้ม มีถุงขยะและจอคอมพิวเตอร์เก่ากองบนทางเท้า" width="1024" height="768"><figcaption>ขยะล้นถัง มีจอภาพเก่าปนอยู่ <a href="https://www.flickr.com/photos/theedinburghblog/508178504">Edinburgh Blog</a></figcaption></figure>
+      <figure class="m2"><img src="img/photo-river.jpg" alt="ขวดพลาสติกจำนวนมากค้างอยู่ริมตลิ่ง" width="683" height="1024"><figcaption>ขวดพลาสติกริมแม่น้ำ <a href="https://www.flickr.com/photos/horiavarlan/4290848934">Horia Varlan</a></figcaption></figure>
+      <figure class="m3"><img src="img/photo-sidewalk.jpg" alt="เศษกระดาษและบรรจุภัณฑ์กระจายบนทางเท้า" width="1024" height="728" loading="lazy"><figcaption>ขยะชิ้นเล็กบนทางเท้า <a href="https://www.flickr.com/photos/chrstphre/3206027918">chrstphre campbell</a></figcaption></figure>
+      <figure class="m4"><img src="img/photo-ewaste.jpg" alt="ซากเครื่องใช้ไฟฟ้าและเศษวัสดุกองข้างบ้าน" width="1024" height="768" loading="lazy"><figcaption>ซากเครื่องใช้ไฟฟ้าข้างบ้าน <a href="https://www.flickr.com/photos/plutor/3509371657">Logan Ingalls</a></figcaption></figure>
+    </div>
+    <dl class="nums">
+      <div><dt>ขยะมูลฝอยในไทย ปี 2568 (ปีก่อน 27.20)</dt><dd>27.76 <small>ล้านตัน</small></dd></div>
+      <div><dt>ขยะอันตรายจากชุมชน</dt><dd>1.08 <small>ล้านตัน</small></dd></div>
+      <div><dt>ส่วนที่กำจัดอย่างถูกต้อง</dt><dd>ราว 3%</dd></div>
+    </dl>
+    <p class="src">ข้อมูลกรมควบคุมมลพิษ รายงานโดย <a href="https://www.pptvhd36.com/news/%E0%B8%AA%E0%B8%B1%E0%B8%87%E0%B8%84%E0%B8%A1/280119">PPTV</a> ร้อยละคำนวณจากขยะอันตรายที่กำจัดถูกต้อง 33,700 ตัน ภาพถ่ายใช้ประกอบปัญหาและถ่ายในต่างประเทศ</p>
   </div>
- </div>
-</div>
 </section>
 
-<section class="band" style="background:var(--panel)">
-<div class="wrap">
- <h2>ใช้ไฟเฉลี่ย 93–144 W · แบต 3S 5000 mAh เดินได้ราว 18–29 นาที</h2>
- <p class="mut" style="max-width:76ch">คำนวณกระแสของ servo แต่ละตัวจากแรงบิดที่ต้องรับในแต่ละท่า (กระแส ≈ แรงบิด/แรงบิด stall × กระแส stall) บวกกระแสตอนข้อต่อขยับ แล้วรวมกับไฟของ Pi 5, กล้อง และบอร์ด ค่าที่ได้เป็นช่วง เพราะยังมีค่าประมาณอยู่ เช่น กระแส stall ของ ST3215 รุ่น 12 V ที่ไม่มีค่าทางการ · สคริปต์อยู่ที่ <code>design/power_budget.py</code></p>
- <div class="grid2">
-  <div class="mb cost"><div class="r"><span>ยืนนิ่ง 6 ขา (ถังว่าง)</span><div class="tr"><i style="margin-left:31.8%;width:3.4%"></i></div><span class="v">56–62 W</span></div><div class="r"><span>เดิน tripod (ถังว่าง)</span><div class="tr"><i style="margin-left:56.2%;width:37.5%"></i></div><span class="v">99–165 W</span></div><div class="r"><span>เดิน tripod (ถังเต็ม)</span><div class="tr"><i style="margin-left:60.8%;width:39.2%"></i></div><span class="v">107–176 W</span></div><div class="r"><span>เดิน ripple (ถังเต็ม)</span><div class="tr"><i style="margin-left:60.8%;width:39.2%"></i></div><span class="v">107–176 W</span></div><div class="r"><span>หยุดหยิบขยะ (แขนทำงาน)</span><div class="tr"><i style="margin-left:44.3%;width:8.5%"></i></div><span class="v">78–93 W</span></div></div>
-
-  <div class="grid2" style="gap:16px">
-   <div class="card"><div class="mut">เฉลี่ยตลอดภารกิจ</div><div class="big">93–144 <small>W</small></div><p class="mut" style="margin:6px 0 0">เดิน 70% · หยิบ 20% · ยืน 10% (ไฟ 3S = 11.1 V)</p></div>
-   <div class="card"><div class="mut">กระแสพีคตอนสลับขา</div><div class="big">≈ 19 <small>A</small></div><p class="mut" style="margin:6px 0 0">ใส่ฟิวส์ 30 A · สายหลัก 14 AWG · ถ้า stall พร้อมกันทุกตัวจะได้ 52 A (ไม่ควรเกิด)</p></div>
-   <div class="card"><div class="mut">ไฟฝั่งอิเล็กทรอนิกส์</div><div class="big">7–13 <small>W</small></div><p class="mut" style="margin:6px 0 0">Pi 5 เป็นตัวหลัก (โหลดเต็มวัดได้ 8.8–10 W) · ผ่าน buck 5 V 5 A</p></div>
-   <div class="card"><div class="mut">ชาร์จ 1C (5 A)</div><div class="big">≈ 75 <small>นาที</small></div><p class="mut" style="margin:6px 0 0">ใช้ที่ชาร์จ balance และชาร์จในถุงกันไฟ</p></div>
+<section class="red" id="worker" data-p="stripe">
+  <div class="in two">
+    <div>
+      <h2>คนเก็บขยะต้องเสี่ยงกับสิ่งที่มองไม่เห็นในกอง</h2>
+      <ul class="plain">
+        <li><b>ของมีคมและเข็ม</b> ซ่อนอยู่ในถุง บาดหรือตำมือได้</li>
+        <li><b>แบตเตอรี่และสารเคมี</b> รั่ว ไหม้ หรือมีไอพิษ</li>
+        <li><b>ก้มและยกซ้ำทั้งวัน</b> กลางแดด ริมถนน</li>
+        <li><b>แยกขยะด้วยมือ</b> ช้า และเก็บเสร็จไม่นานก็มีขยะใหม่</li>
+      </ul>
+      <p class="big"><b>36.8%</b> ของคนเก็บขยะในงานวิจัยบาดเจ็บจากการทำงาน</p>
+      <p class="src">ค่ารวมจากงานวิจัย 23 ชิ้น 8,138 คน <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11483865/">Frontiers in Public Health, 2024</a></p>
+    </div>
+    <div class="stack">
+      <figure><img src="img/photo-sweeper.jpg" alt="พนักงานกวาดถนนสวมหมวกสานและหน้ากากผ้า ข้างถุงขยะใบใหญ่" width="1024" height="865" loading="lazy"><figcaption>พนักงานกวาดถนน <a href="https://www.flickr.com/photos/jamescridland/3362630911">James Cridland</a></figcaption></figure>
+      <figure><img src="img/photo-sorting.jpg" alt="คนสวมถุงมือกำลังคัดแยกขยะด้วยมือที่บ่อขยะ" width="1024" height="342" loading="lazy"><figcaption>คัดแยกด้วยมือที่บ่อขยะ <a href="https://www.flickr.com/photos/agenciasenado/15487729280">Senado Federal</a></figcaption></figure>
+      <figure><img src="img/photo-syringe.jpg" alt="เข็มฉีดยาที่ไม่ได้ปิดปลอก" width="720" height="500" loading="lazy"><figcaption>เข็มที่ไม่ได้ปิดปลอก <a href="https://www.flickr.com/photos/sooperkuh/4572048565">Ralph Aichinger</a></figcaption></figure>
+    </div>
   </div>
- </div>
- <h3 style="margin-top:28px">เทียบแบตเตอรี่ (ใช้ได้ 80% ของความจุ)</h3>
- <div class="scroll"><table class="stack"><thead><tr><th>แบต</th><th>พลังงาน</th><th>น้ำหนัก</th><th>เวลาใช้งาน</th><th>จ่ายกระแสพีคได้</th></tr></thead><tbody><tr><td data-l="แบต">LiPo 3S 5000 mAh 40C</td><td data-l="พลังงาน" class="n">55.5 Wh</td><td data-l="น้ำหนัก" class="n">380 g</td><td data-l="เวลาใช้งาน" class="n">18–29 นาที</td><td data-l="จ่ายกระแสพีคได้">ได้</td></tr><tr><td data-l="แบต">LiPo 3S 8000 mAh</td><td data-l="พลังงาน" class="n">88.8 Wh</td><td data-l="น้ำหนัก" class="n">600 g</td><td data-l="เวลาใช้งาน" class="n">30–46 นาที</td><td data-l="จ่ายกระแสพีคได้">ได้</td></tr><tr><td data-l="แบต">Li-ion 18650 3S2P (เซลล์ 3000 mAh 15 A)</td><td data-l="พลังงาน" class="n">64.8 Wh</td><td data-l="น้ำหนัก" class="n">290 g</td><td data-l="เวลาใช้งาน" class="n">22–33 นาที</td><td data-l="จ่ายกระแสพีคได้">ได้</td></tr><tr><td data-l="แบต">Li-ion 21700 3S2P (เซลล์ 5000 mAh 10 A)</td><td data-l="พลังงาน" class="n">108.0 Wh</td><td data-l="น้ำหนัก" class="n">420 g</td><td data-l="เวลาใช้งาน" class="n">36–56 นาที</td><td data-l="จ่ายกระแสพีคได้">ไม่พอ (ต้องใช้เซลล์ ≥ 15 A)</td></tr></tbody></table></div>
- <p class="mut" style="font-size:14px">ข้อแนะนำ: แยกสายไฟจ่าย servo เป็นขาละเส้นจากแผงจ่ายไฟ อย่าดึงไฟ 21 ตัวผ่านบอร์ด bus adapter ทางเดียว และแยกไฟ Pi ผ่าน buck พร้อมตัวเก็บประจุที่รางไฟ servo ส่วนแบต Li-ion 18650 3S2P เบากว่า 90 g และเดินได้นานกว่าเล็กน้อย แต่ต้องเลือกเซลล์ที่จ่ายได้ ≥ 15 A</p>
-</div>
 </section>
 
-<section class="band">
-<div class="wrap">
- <h2>แบบร่าง 5 แผ่น (A3) สำหรับให้ทีมออกแบบต่อ</h2>
- <p class="mut" style="max-width:76ch">ทุกแผ่นสร้างจากสคริปต์ <code>design/build_design.py</code> แก้ความยาวขา ขนาดถัง หรือน้ำหนักชิ้นส่วนแล้วรันใหม่ แบบและตัวเลขทั้งหมดจะอัปเดตตาม · <a href="design/Walking_Trash_Design_A3.pdf">ดาวน์โหลด PDF ขนาด A3 สำหรับพิมพ์</a></p>
- <div class="gal" id="gal">
-  <figure><a href="design/sheet-1.svg"><img src="design/sheet-1.svg" alt="แผ่นที่ 1 ภาพรวมตัวหุ่น มุมบน ข้าง หน้า" loading="lazy"></a><figcaption>1 · ภาพรวม (มุมบน / ข้าง / หน้า)</figcaption></figure>
-  <figure><a href="design/sheet-2.svg"><img src="design/sheet-2.svg" alt="แผ่นที่ 2 รายละเอียดขาและ workspace" loading="lazy"></a><figcaption>2 · รายละเอียดขา + workspace</figcaption></figure>
-  <figure><a href="design/sheet-3.svg"><img src="design/sheet-3.svg" alt="แผ่นที่ 3 แขนคีบ ปากตัก และถังท้าย" loading="lazy"></a><figcaption>3 · แขนคีบ/ตัก + ถังท้าย</figcaption></figure>
-  <figure><a href="design/sheet-4.svg"><img src="design/sheet-4.svg" alt="แผ่นที่ 4 งบน้ำหนัก CoG แรงบิด" loading="lazy"></a><figcaption>4 · งบน้ำหนัก + CoG + แรงบิด</figcaption></figure>
-  <figure><a href="design/sheet-5.svg"><img src="design/sheet-5.svg" alt="แผ่นที่ 5 ระบบควบคุม CPG DRL" loading="lazy"></a><figcaption>5 · ระบบควบคุม CPG + DRL</figcaption></figure>
- </div>
- <div class="row" style="margin-top:10px"><button class="btn2" id="gprev">◀ ก่อนหน้า</button><button class="btn2" id="gnext">ถัดไป ▶</button></div>
-</div>
+<section class="orange" id="answer" data-p="hex">
+  <div class="in">
+    <h2>ให้หุ่นยนต์เดินเก็บ คนดูแลสถานี</h2>
+    <table class="swap">
+      <thead><tr><th scope="col">ปัญหาเดิม</th><th scope="col">เมื่อมีหุ่นยนต์</th></tr></thead>
+      <tbody>
+        <tr><td>เจอของอันตรายตอนใช้มือคุ้ย</td><td>กล้องจำแนกก่อนหยิบ ของอันตรายไม่ปนกับถุงอื่น</td></tr>
+        <tr><td>ก้มหยิบทีละชิ้นทั้งวัน</td><td>หุ่นยนต์เก็บชิ้นเล็ก คนยกเฉพาะถุงที่ปิดแล้ว</td></tr>
+        <tr><td>เก็บเสร็จไม่นานก็สกปรกอีก</td><td>ออกเดินซ้ำได้หลายรอบตามเวลาที่ตั้ง</td></tr>
+        <tr><td>ไม่รู้ว่าจุดใดมีขยะบ่อย</td><td>ทุกชิ้นที่พบถูกบันทึกลงแผนที่</td></tr>
+      </tbody>
+    </table>
+    <h3>ดูแลพื้นที่ได้ต่อเนื่องแค่ไหนใน 3 ชั่วโมง</h3>
+    <div class="shift">
+      <div class="row"><p>เสียบชาร์จที่สถานี</p><div class="track" id="t1" role="img" aria-label="เดิน 25 นาที ชาร์จ 75 นาที สลับกัน รวมเวลาเดิน 50 นาทีใน 3 ชั่วโมง"></div><b>เดิน 50 นาที</b></div>
+      <div class="row"><p>ถอดเปลี่ยนแบตเตอรี่</p><div class="track" id="t2" role="img" aria-label="เดิน 25 นาที เปลี่ยนแบตเตอรี่ 5 นาที สลับกัน รวมเวลาเดิน 150 นาทีใน 3 ชั่วโมง"></div><b>เดิน 150 นาที</b></div>
+    </div>
+    <p class="src">ค่าจากการคำนวณ เดินได้ราว 22–30 นาทีต่อก้อน ชาร์จราว 75 นาที ต้องมีแบตเตอรี่หมุนเวียน 4 ก้อน เวลาเปลี่ยน 5 นาทีเป็นค่าประมาณ</p>
+  </div>
 </section>
 
-<section class="band" style="background:var(--panel)">
-<div class="wrap">
- <h2>ของที่ต้องใช้ (อิงจากงานจริง)</h2>
- <div class="scroll"><table class="stack">
-  <thead><tr><th>ส่วน</th><th>รุ่น</th><th>จำนวน</th><th>น้ำหนักรวม</th><th>ทำไม / ใครใช้จริง</th></tr></thead>
-  <tbody>
-   <tr><td data-l="ส่วน">ข้อต่อต้นขา</td><td data-l="รุ่น">Waveshare ST3215 (12 V)</td><td data-l="จำนวน" class="n">6</td><td data-l="น้ำหนัก" class="n">420 g</td><td data-l="ทำไม">30 kg·cm รับภาระมากสุด เป็น bus servo มี encoder · ตระกูลเดียวกับ Feetech STS3215 ที่แขน SO-100 ใช้</td></tr>
-   <tr><td data-l="ส่วน">สะโพก + หน้าแข้ง</td><td data-l="รุ่น">Waveshare ST3215-HS (12 V)</td><td data-l="จำนวน" class="n">12</td><td data-l="น้ำหนัก" class="n">816 g</td><td data-l="ทำไม">0.094 s/60° (106 rpm) เร็วกว่ารุ่นปกติ 2.4 เท่า ช่วยให้ก้าวเร็ว · แนวเดียวกับ MakeYourPet ที่เปลี่ยน coxa เป็นตัวเร็ว</td></tr>
-   <tr><td data-l="ส่วน">แขน 3 ข้อ</td><td data-l="รุ่น">ST3215-HS</td><td data-l="จำนวน" class="n">3</td><td data-l="น้ำหนัก" class="n">204 g</td><td data-l="ทำไม">แรงบิดไหล่ตอนถือขยะ 150 g ประมาณ 6.6 kg·cm จึงเผื่อได้ 3 เท่า · แนวเดียวกับ SpiderPi Pro ที่มีแขนบนตัว</td></tr>
-   <tr><td data-l="ส่วน">มือคีบ + รางเลือกช่อง</td><td data-l="รุ่น">TowerPro MG90S</td><td data-l="จำนวน" class="n">2</td><td data-l="น้ำหนัก" class="n">27 g</td><td data-l="ทำไม">เบา ขับด้วย PWM จาก ESP32 ได้ตรง</td></tr>
-   <tr><td data-l="ส่วน">ตัวขับ bus servo</td><td data-l="รุ่น">Waveshare Bus Servo Adapter (A)</td><td data-l="จำนวน" class="n">1</td><td data-l="น้ำหนัก" class="n">16 g</td><td data-l="ทำไม">ต่อ servo แบบ daisy-chain ได้ 21 ตัว ใช้สายน้อย</td></tr>
-   <tr><td data-l="ส่วน">สมอง real-time</td><td data-l="รุ่น">ESP32-S3</td><td data-l="จำนวน" class="n">1</td><td data-l="น้ำหนัก" class="n">10 g</td><td data-l="ทำไม">CPG + IK 200 Hz · HexArth ใช้ ESP32 ทำ IK + gait แบบเดียวกัน</td></tr>
-   <tr><td data-l="ส่วน">สมองใหญ่</td><td data-l="รุ่น">Raspberry Pi 5 + Active Cooler</td><td data-l="จำนวน" class="n">1</td><td data-l="น้ำหนัก" class="n">≈ 70 g</td><td data-l="ทำไม">รัน DRL (ONNX) 50 Hz + วางแผน · ZeroBug ก็แยก Pi ออกจากตัวคุม real-time</td></tr>
-   <tr><td data-l="ส่วน">กล้อง AI</td><td data-l="รุ่น">Raspberry Pi AI Camera (IMX500)</td><td data-l="จำนวน" class="n">1</td><td data-l="น้ำหนัก" class="n">23 g</td><td data-l="ทำไม">ประมวลผลโมเดลตรวจจับในตัวกล้อง (18 g ไม่รวมสาย)</td></tr>
-   <tr><td data-l="ส่วน">เซนเซอร์</td><td data-l="รุ่น">IMU BNO085 · Load cell 1 kg + HX711 · INA226</td><td data-l="จำนวน" class="n">3</td><td data-l="น้ำหนัก" class="n">≈ 36 g</td><td data-l="ทำไม">ทั้งหมดใช้เป็น observation ของ DRL (ท่าทาง, น้ำหนักถัง, ไฟ)</td></tr>
-   <tr><td data-l="ส่วน">แบตเตอรี่</td><td data-l="รุ่น">LiPo 3S 5000 mAh</td><td data-l="จำนวน" class="n">1</td><td data-l="น้ำหนัก" class="n">≈ 380 g</td><td data-l="ทำไม">เลี้ยง servo 12 V ได้ตรง แบตรุ่นนี้หนัก 332–464 g แล้วแต่ยี่ห้อ · ต่อ buck 5 V 5 A เลี้ยง Pi</td></tr>
-   <tr><td data-l="ส่วน">โครง + ขา + ถัง</td><td data-l="รุ่น">PETG (เท้าใช้ TPU 95A) + 623zz ×22</td><td data-l="จำนวน" class="n">—</td><td data-l="น้ำหนัก" class="n">≈ 1,241 g</td><td data-l="ทำไม">ขา 665 g · ลำตัว 237 g · แขน 110 g · ถังและราง 205 g · ถาดแบต 24 g (คำนวณจาก CAD)</td></tr>
-  </tbody>
- </table></div>
- <p class="mut" style="font-size:14px">ถ้าอยากประหยัด: ใช้ DS3235/DS3225 (PWM) + PCA9685 ×2 แทนได้ แต่จะไม่มีค่ามุมและโหลดของ servo ป้อนให้ DRL ต้องพึ่ง IMU อย่างเดียว ซึ่งเทรนยากกว่า</p>
-</div>
+<section class="amber" id="design" data-p="web">
+  <div class="in">
+    <h2>เราเริ่มจากแมงมุม</h2>
+    <p class="lead">ขาหกข้างเดินข้ามพื้นไม่เรียบได้ดี แต่ถังที่วางบนหลังเล็กเกินไป และแขนต้องยกขยะข้ามตัวไปทิ้งด้านท้าย</p>
+    <div class="pair">
+      <figure class="photo"><img src="img/photo-spider.jpg" alt="แมงมุมทารันทูล่าขาส้มดำ" width="1024" height="681" loading="lazy"><figcaption>ทารันทูล่า <a href="https://www.flickr.com/photos/32547150@N00/756539463">steve lodefink</a></figcaption></figure>
+      <figure class="robot"><img src="img/spider-robot.webp" alt="หุ่นยนต์แมงมุมรุ่นแรก มีแขนเดียวและถังเล็กบนหลัง" width="720" height="496" loading="lazy"><figcaption>หุ่นยนต์รุ่นแมงมุม</figcaption></figure>
+    </div>
+    <div class="verdict">
+      <p><b>สิ่งที่ไม่ผ่าน</b> ถังจุเพียง 2 ลิตร เต็มเร็ว และเทขยะออกยาก</p>
+      <p><b>สิ่งที่ยังใช้ได้</b> ตัวเตี้ยและแคบกว่า จึงอาจเหมาะกับใต้ม้านั่ง ซอกตึก และทางแคบ</p>
+    </div>
+    <p><a class="btn dark" href="spider.html">ดูเว็บและแบบของรุ่นแมงมุม</a></p>
+  </div>
 </section>
 
-<section class="band">
-<div class="wrap grid2">
- <div>
-  <h2>สมการ CPG + การเทรน DRL</h2>
-  <ul>
-   <li><b>นโยบาย</b>: MLP 2×128 ชั้น รันบน Pi 5 ที่ 50 Hz ส่งออก μᵢ และ ωᵢ ของ oscillator 6 ตัว + Δx, Δh, pitch ของลำตัว (รวม 15 ค่า)</li>
-   <li><b>Observation</b>: IMU, มุม/ความเร็ว/โหลดของ servo, สถานะ CPG, น้ำหนักถัง, คำสั่งความเร็ว, action ก่อนหน้า</li>
-   <li><b>เทรน</b>: PPO ใน Isaac Lab หรือ MuJoCo โดยสุ่มน้ำหนักขยะ 0–0.6 kg ที่ตำแหน่งถัง, แรงเสียดทาน 0.4–1.2, หน่วงเวลา servo 10–40 ms, แรงบิด ±20%, แรงผลัก และพื้นขรุขระ</li>
-   <li><b>Reward</b>: ตามความเร็วที่สั่ง, ใช้พลังงานน้อย, ลำตัวนิ่ง, เท้าไม่ลื่น, SSM เป็นบวก และหักคะแนนเมื่อโหลด servo เกิน 60% stall</li>
-   <li>แนวทางนี้มาจาก <b>CPG-RL</b> (Bellegarda &amp; Ijspeert 2022) ที่ทดสอบบน Unitree A1 และงาน CPG-RL สำหรับ hexapod ใน Isaac Gym</li>
-  </ul>
- </div>
-<pre>CPG (Hopf oscillator ต่อขา i)
-ṙᵢ = α (μᵢ − rᵢ²) rᵢ
-θ̇ᵢ = ωᵢ + Σⱼ rⱼ wᵢⱼ sin(θⱼ − θᵢ − φᵢⱼ)
-x_foot = x₀ − d · rᵢ · cos θᵢ
-z_foot = −H + h · sin θᵢ   (h_swing / h_stance)
-
-IK ขา 3 DOF (ส่งต่อให้ servo)
-θ1 = atan2(y, x)
-L  = √(x² + y²) − Lc ;  D = √(L² + z²)
-θ2 = atan2(z, L) + acos((Lf² + D² − Lt²) / (2·Lf·D))
-θ3 = acos((Lf² + Lt² − D²) / (2·Lf·Lt)) − 180°</pre>
-</div>
+<section class="aqua" id="crab" data-p="wave">
+  <div class="in">
+    <h2>แล้วเปลี่ยนเป็นปู ให้ทั้งตัวเป็นถังขยะ</h2>
+    <p class="lead">กระดองปูกว้างและแบน จึงใช้เป็นที่เก็บถุงได้ทั้งตัว ก้ามสองข้างอยู่หน้าปาก หนีบข้างหนึ่ง เขี่ยข้างหนึ่ง เหมือนปูกำลังกินอาหาร</p>
+    <div class="pair">
+      <figure class="photo"><img src="img/photo-crab.jpg" alt="ปูแซลลี ไลต์ฟุต กระดองสีส้มบนหินสีดำ" width="1024" height="683" loading="lazy"><figcaption>ปูแซลลี ไลต์ฟุต <a href="https://www.flickr.com/photos/vsmithuk/4806866122">Vince Smith</a></figcaption></figure>
+      <figure class="robot"><img src="img/crab-front.webp" alt="หุ่นยนต์ปูมองจากด้านหน้า เห็นตาคมสองข้าง ปากรับขยะ และแขนสองแบบ" width="1400" height="850" loading="lazy"><figcaption>หุ่นยนต์รุ่นปู</figcaption></figure>
+    </div>
+    <div class="tw"><table class="spec">
+      <thead><tr><th></th><th scope="col">แมงมุม</th><th scope="col">ปู</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">ความจุ</th><td>2 ลิตร</td><td><b>11.5 ลิตร</b></td></tr>
+        <tr><th scope="row">ขนาด</th><td>52 × 51 × 31 ซม.</td><td>68 × 71 × 40 ซม.</td></tr>
+        <tr><th scope="row">น้ำหนัก</th><td>3.4 กก.</td><td>6.3 กก.</td></tr>
+        <tr><th scope="row">นำขยะออก</th><td>เทจากถัง</td><td>ปล่อยเป็นถุงที่ปิดแล้ว</td></tr>
+        <tr><th scope="row">เหมาะกับ</th><td>ที่แคบ</td><td>สวน ลาน ทางเดิน</td></tr>
+      </tbody>
+    </table></div>
+  </div>
 </section>
 
-<footer class="band" style="background:var(--panel)">
-<div class="wrap">
- <h3>แหล่งอ้างอิง</h3>
- <div class="src">
-  <p>Bellegarda &amp; Ijspeert (2022) CPG-RL · <a href="https://arxiv.org/abs/2211.00458">arxiv.org/abs/2211.00458</a></p>
-  <p>Terrain-adaptive CPG with RL for Hexapod Locomotion (2023) · <a href="https://arxiv.org/abs/2310.07744">arxiv.org/abs/2310.07744</a></p>
-  <p>Isaac Lab (2025) · <a href="https://arxiv.org/abs/2511.04831">arxiv.org/abs/2511.04831</a></p>
-  <p>Waveshare ST3215-HS · <a href="https://www.waveshare.com/wiki/ST3215-HS_Servo_Motor">waveshare.com/wiki/ST3215-HS_Servo_Motor</a></p>
-  <p>Waveshare ST3215 · <a href="https://docs.waveshare.com/ST3215_Servo">docs.waveshare.com/ST3215_Servo</a></p>
-  <p>Waveshare Bus Servo Adapter (A) · <a href="https://www.waveshare.com/bus-servo-adapter-a.htm">waveshare.com</a></p>
-  <p>Raspberry Pi AI Camera · <a href="https://www.raspberrypi.com/products/ai-camera/">raspberrypi.com/products/ai-camera</a></p>
-  <p>Raspberry Pi 5 · <a href="https://www.raspberrypi.com/products/raspberry-pi-5/">raspberrypi.com</a></p>
-  <p>Barth F.G. (2021) A spider in motion · <a href="https://doi.org/10.1007/s00359-020-01449-z">doi.org/10.1007/s00359-020-01449-z</a></p>
-  <p>MakeYourPet hexapod · <a href="https://github.com/MakeYourPet/hexapod">github.com/MakeYourPet/hexapod</a></p>
-  <p>Hiwonder SpiderPi Pro · <a href="https://www.hiwonder.com/products/spiderpi-pro">hiwonder.com</a> · JetHexa 2.5 kg · <a href="https://orbbec.com/products/robot-kit/jethexa">orbbec.com</a></p>
-  <p>Waveshare HexArth · <a href="https://www.waveshare.com/hexarth.htm">waveshare.com/hexarth.htm</a></p>
-  <p>ZeroBug · <a href="https://hackaday.io/project/180534-zerobug-diy-hexapod-robot">hackaday.io/project/180534</a></p>
-  <p>Lynxmotion Phoenix · <a href="https://wiki.lynxmotion.com/info/wiki/lynxmotion/view/ses-v1/ses-v1-robots/ses-v1-3-4-dof-hexapods/phoenix/">wiki.lynxmotion.com</a></p>
-  <p>LiPo 3S 5000 mAh (ตัวอย่างน้ำหนัก) · <a href="https://hobbyking.com/turnigy-5000mah-3s-40c-lipo-pack-w-xt60.html">hobbyking.com</a></p>
-  <p>RobotShop Leg Torque Tutorial · <a href="https://community.robotshop.com/tutorials/show/robot-leg-torque-tutorial">community.robotshop.com</a></p>
- </div>
- <p class="mut" style="font-size:14px;margin-top:16px">ค่าที่ระบุว่า "ประมาณ" (ชิ้นพิมพ์ สายไฟ บอร์ดเล็ก) ต้องชั่งจริงก่อนใช้ · ความเร็วเป็นขอบบนทางทฤษฎี · การตรวจจับของ AI ในโมเดล 3D เป็นค่าสมมติ · การปรับสมดุลในโมเดลใช้กฎง่ายๆ แทนนโยบาย DRL จริง</p>
-</div>
+<section class="cream" id="parts" data-p="circuit">
+  <div class="in">
+    <h2>ภายในตัวหุ่นยนต์</h2>
+    <div class="hot">
+      <div class="pic" data-spots="45,6|50,24|65,38|69,74|85,70|63,66|28,37|40,82"><img src="img/crab-parts.webp" alt="ภาพแยกชิ้นส่วนของหุ่นยนต์ปู" width="1300" height="1069" loading="lazy"></div>
+      <ol>
+        <li><b>ฝาบน</b> เปิดหยิบถุงด้วยมือได้ มีแถบไฟบอกสถานะ</li>
+        <li><b>ช่องใส่ถุง</b> พื้นเรียบ ถุงเลื่อนออกด้านท้ายได้</li>
+        <li><b>กล้องและตา</b> ไฟรอบตาบอกว่ากำลังทำอะไร</li>
+        <li><b>แขนหนีบ</b> คีบกระป๋อง ขวด แก้ว</li>
+        <li><b>แขนคราด</b> เขี่ยชิ้นเล็กเข้าปาก</li>
+        <li><b>ปากรับขยะ</b> มีแผ่นลาดให้ขยะไถลเข้า</li>
+        <li><b>ประตูท้าย</b> ปล่อยถุงที่เต็มแล้ว</li>
+        <li><b>ขาหกข้าง</b> ข้างละ 3 ข้อต่อ รวมเซอร์โว 18 ตัว</li>
+      </ol>
+    </div>
+    <div class="viewer" id="viewer"><img src="img/crab-top.webp" alt="" width="680" height="655" loading="lazy"><div><h3>หมุนดูโมเดล 3 มิติ</h3><p>ซูม หมุน และแยกชิ้นส่วนได้ ขนาดไฟล์ราว 7 MB</p><button class="btn dark" type="button" id="v3d">เปิดโมเดล</button> <a class="tl" href="crab3d/index.html" target="_blank" rel="noopener">เปิดในแท็บใหม่</a></div></div>
+  </div>
+</section>
+
+<section class="black" id="work" data-p="hex">
+  <div class="in">
+    <h2>คีบ เขี่ย ปิดถุง แล้วปล่อยออกด้านท้าย</h2>
+    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-function.jpg" data-auto><source src="media/crab-function.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการทำงาน 32 วินาที ไม่มีเสียง</figcaption></figure>
+    <ol class="steps">
+      <li><b>เดินหา</b> กล้องมองหาวัตถุข้างหน้า</li>
+      <li><b>เก็บเข้าปาก</b> แขนหนีบคีบ แขนคราดเขี่ย</li>
+      <li><b>ถุงเต็ม</b> มัดปากถุงและตัดด้วยความร้อน</li>
+      <li><b>ปล่อยถุง</b> ยกหน้าขึ้นให้ถุงไถลออก แล้วใส่ถุงใหม่เอง</li>
+    </ol>
+  </div>
+</section>
+
+<section class="peach" id="sort" data-p="bag">
+  <div class="in">
+    <h2>แยกสองถุงในตัว ขยะอันตรายแยกอีกรอบ</h2>
+    <div class="sortg">
+      <img class="bags" src="img/bags.webp" alt="ภาพเปิดฝาหุ่นยนต์ เห็นถุงสีน้ำเงินและถุงสีเหลืองคั่นด้วยแผ่นกั้น" width="1500" height="1000" loading="lazy">
+      <div class="kinds">
+        <div class="k y"><h3>ถุงเหลือง รีไซเคิล</h3><p>ขวด กระป๋อง กล่อง จุราว 5.5 ลิตร</p></div>
+        <div class="k b"><h3>ถุงน้ำเงิน ทั่วไป</h3><p>ซองขนม แก้วเปื้อน เศษกระดาษ จุราว 5.5 ลิตร</p></div>
+        <div class="k r"><h3>ถุงแดง อันตราย</h3><p>ถ่านไฟฉาย หลอดไฟ เข็ม กระป๋องสเปรย์ จำตำแหน่งไว้ก่อน แล้วออกเก็บเฉพาะรอบ</p></div>
+        <div class="k x"><h3>ไม่หยิบเด็ดขาด</h3><p>ถังแก๊ส สารเคมีรั่ว แบตเตอรี่บวม แจ้งคนไปจัดการ</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="green" id="map" data-p="contour">
+  <div class="in">
+    <h2>จำได้ว่าอะไรอยู่ตรงไหน แม้ยังไม่ได้เก็บ</h2>
+    <div class="sim">
+      <canvas id="sim" width="1000" height="600" role="img" aria-label="ภาพจำลองจากด้านบน หุ่นยนต์เดินในสวน เก็บขยะ ปักหมุดขยะอันตรายและของหาย แล้วกลับสถานี"></canvas>
+      <div class="simr">
+        <p class="st" id="sst">กดเริ่มเพื่อดูการจำลอง</p>
+        <ul class="cnt">
+          <li class="y"><span>รีไซเคิล</span><b id="c-r">0</b></li>
+          <li class="b"><span>ทั่วไป</span><b id="c-g">0</b></li>
+          <li class="r"><span>หมุดอันตราย</span><b id="c-h">0</b></li>
+          <li class="v"><span>ของหาย</span><b id="c-l">0</b></li>
+          <li class="o"><span>รอรอบถัดไป</span><b id="c-w">0</b></li>
+        </ul>
+        <div class="btns"><button class="btn" type="button" id="sp">เริ่ม</button><button class="btn line" type="button" id="sr">เริ่มใหม่</button></div>
+      </div>
+    </div>
+    <div class="three">
+      <p><b>หลบสิ่งกีดขวาง</b> LiDAR มองรอบตัว เซนเซอร์ระยะใกล้ดูด้านหน้า มีคนเดินเข้าใกล้ก็หยุดรอ</p>
+      <p><b>ปักหมุด</b> บันทึกชนิด รูป พิกัด และเวลา ของที่หยิบไม่ได้หรือถุงเต็มจะรอรอบถัดไป</p>
+      <p><b>บันทึกวิดีโอ</b> เก็บคลิปช่วงที่พบวัตถุ ส่งเข้าสถานีผ่าน Wi-Fi เบลอใบหน้าและลบตามกำหนด</p>
+    </div>
+  </div>
+</section>
+
+<section class="sand" id="station" data-p="circuit">
+  <div class="in">
+    <h2>สถานีรับถุง ชาร์จ และเก็บของหาย</h2>
+    <div class="hot wide">
+      <div class="pic" data-spots="17,40|17.5,55|33,66|46.5,30|51,66|63,62|74,62|66,32"><img src="img/station.webp" alt="ภาพ 3 มิติของสถานี มีจอควบคุม สายชาร์จ จุดจอด แบตเตอรี่สำรอง ช่องถุงสามประเภท และตู้ของหาย" width="1600" height="1000" loading="lazy"></div>
+      <ol>
+        <li><b>จอควบคุม</b> ตั้งเวลา ดูแผนที่ ดูวิดีโอ</li>
+        <li><b>สายชาร์จ</b> เสียบเข้าตัวหุ่นยนต์โดยตรง</li>
+        <li><b>จุดจอด</b> หุ่นยนต์เข้าจอดและชาร์จเอง</li>
+        <li><b>แบตเตอรี่สำรอง</b> ถอดเปลี่ยนแล้วเดินต่อ</li>
+        <li><b>ตู้แดง</b> ล็อกไว้ ผู้ดูแลเปิดนำไปกำจัด</li>
+        <li><b>ช่องขยะทั่วไป</b> กองถุงน้ำเงิน</li>
+        <li><b>ช่องรีไซเคิล</b> กองถุงเหลือง</li>
+        <li><b>ตู้ของหาย</b> เก็บของรอเจ้าของ</li>
+      </ol>
+    </div>
+    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-station.jpg" data-auto><source src="media/crab-station.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลองการส่งถุงแยกช่องและเข้าจอดชาร์จ 23 วินาที ไม่มีเสียง</figcaption></figure>
+  </div>
+</section>
+
+<section class="violet" id="lost" data-p="search">
+  <div class="in">
+    <h2>เว็บตามหาของ</h2>
+    <p class="lead">ผู้ที่ทำของหายในพื้นที่ที่หุ่นยนต์ดูแล ส่งรูปไว้ได้ หุ่นยนต์ไม่ได้ออกตามหาให้ แต่ถ้าบังเอิญพบของที่คล้ายกัน ระบบจะแจ้งผู้ดูแลสถานีให้ไปเก็บ</p>
+    <div class="lf">
+      <form id="lform" class="card">
+        <h3>แจ้งของหาย</h3>
+        <label>สิ่งของ<select id="lk"><option value="wallet">กระเป๋าสตางค์</option><option value="key">พวงกุญแจ</option><option value="phone">โทรศัพท์</option><option value="umbrella">ร่ม</option></select></label>
+        <label>บริเวณที่หาย<select id="lp"><option>ลานหน้าอาคาร</option><option>ทางเดินริมสระ</option><option>สวนหลังโรงอาหาร</option></select></label>
+        <label class="up"><span id="ln">เลือกรูป (ไม่บังคับ)</span><input type="file" id="lu" accept="image/*"></label>
+        <button class="btn" type="submit">ส่งประกาศ</button>
+        <p class="note">ตัวอย่างหน้าจอ รูปอยู่ในเบราว์เซอร์ของท่านเท่านั้น ไม่มีการส่งข้อมูลออกไป</p>
+      </form>
+      <div class="card scr">
+        <h3>จอผู้ดูแลสถานี</h3>
+        <div id="lout" aria-live="polite"><p class="empty">ยังไม่มีประกาศ กรอกแบบฟอร์มแล้วกดส่งประกาศ</p></div>
+        <button class="btn" type="button" id="lsim" disabled>จำลองหุ่นยนต์พบของ</button>
+      </div>
+    </div>
+    <div class="three">
+      <p><b>หุ่นยนต์ไม่หยิบ</b> ถ่ายรูปและจำตำแหน่ง ผู้ดูแลเป็นคนไปเก็บ</p>
+      <p><b>ไม่เปิดรูปของที่พบ</b> ป้องกันผู้อื่นแอบอ้างเป็นเจ้าของ</p>
+      <p><b>ยืนยันก่อนรับคืน</b> เจ้าของต้องบอกรายละเอียดที่ไม่อยู่ในประกาศ</p>
+    </div>
+  </div>
+</section>
+
+<section class="cream" id="flow" data-p="circuit">
+  <div class="in full">
+    <h2>ผังการทำงาน</h2>
+    <p class="hint">เลื่อนผังไปทางซ้ายหรือขวาเพื่อดูทั้งหมด</p>
+    <div class="fl" tabindex="0" role="region" aria-label="ผังการทำงาน"><img src="img/flow_operation.svg" alt="ผังการทำงาน เริ่มรอบ เดินตามแผนที่ พบวัตถุ แยกว่าเป็นขยะ ขยะอันตราย หรือของหาย เก็บลงถุง กลับสถานี ชาร์จ และออกรอบพิเศษเก็บขยะอันตราย" width="1920" height="1176" loading="lazy"></div>
+    <p class="dl"><a href="img/flow_operation.svg" target="_blank" rel="noopener">เปิดภาพเต็ม</a> <a href="img/flow_operation.pdf" target="_blank" rel="noopener">PDF</a></p>
+    <h2>ผังเชิงเทคนิค</h2>
+    <p class="hint">เลื่อนผังไปทางซ้ายหรือขวาเพื่อดูทั้งหมด</p>
+    <div class="fl" tabindex="0" role="region" aria-label="ผังเชิงเทคนิค"><img src="img/flow_technical.svg" alt="ผังเชิงเทคนิค ข้อมูลจากเซนเซอร์เข้าคอมพิวเตอร์ Raspberry Pi 5 ส่งคำสั่งไป ESP32-S3 และเซอร์โว เชื่อมกับคอมพิวเตอร์สถานีและเว็บตามหาของ" width="1920" height="1310" loading="lazy"></div>
+    <p class="dl"><a href="img/flow_technical.svg" target="_blank" rel="noopener">เปิดภาพเต็ม</a> <a href="img/flow_technical.pdf" target="_blank" rel="noopener">PDF</a></p>
+  </div>
+</section>
+
+<section class="black" id="park" data-p="hex">
+  <div class="in">
+    <h2>ในสวนสาธารณะ</h2>
+    <figure class="film"><video controls muted loop playsinline preload="none" poster="img/poster-park.jpg" data-auto><source src="media/crab-park.mp4" type="video/mp4"></video><figcaption>วิดีโอจำลอง 30 วินาที ไม่มีเสียง</figcaption></figure>
+    <dl class="nums lim">
+      <div><dt>พื้นลาดเอียง</dt><dd>10° <small>โหมดไต่เนิน 15°</small></dd></div>
+      <div><dt>ก้าวข้ามได้สูง</dt><dd>5 <small>ซม.</small></dd></div>
+      <div><dt>ทางกว้างอย่างน้อย</dt><dd>80 <small>ซม.</small></dd></div>
+      <div><dt>น้ำขังลึกไม่เกิน</dt><dd>3 <small>ซม.</small></dd></div>
+    </dl>
+    <p class="src">ยังไม่รองรับบันได หญ้าสูง ทราย และลำธาร ค่าทั้งหมดมาจากการคำนวณ ยังไม่ได้สร้างและทดสอบเครื่องจริง</p>
+  </div>
+</section>
+
+<section class="orange" id="next" data-p="web">
+  <div class="in">
+    <h2>แนวทางพัฒนาต่อ</h2>
+    <div class="nx">
+      <div><h3>ทำก่อน</h3><ul><li>สร้างชุดปิดถุงและใส่ถุงใหม่ ทดสอบว่าทำซ้ำได้จริง</li><li>ฝึก AI ด้วยรูปขยะในไทย โดยเฉพาะขยะอันตราย</li><li>ฝึกการเดินในโปรแกรมจำลอง แล้วทดสอบบนพื้นจริง</li></ul></div>
+      <div><h3>ทำต่อ</h3><ul><li>หุ่นยนต์แมงมุมช่วยเก็บในที่แคบ แล้วส่งขยะให้ปู</li><li>หลายตัวใช้แผนที่และสถานีร่วมกัน</li><li>แผงโซลาร์เซลล์บนหลังคาสถานี</li></ul></div>
+      <div><h3>ศึกษาเพิ่ม</h3><ul><li>เพิ่มช่องขยะอินทรีย์</li><li>เดินหันข้างเมื่อขึ้นหรือลงเนิน</li><li>ใช้แผนที่จุดที่มีขยะบ่อย ช่วยวางตำแหน่งถัง</li></ul></div>
+    </div>
+    <img class="end" src="img/crab.webp" alt="หุ่นยนต์ปูหกขาสีส้มดำ" width="1400" height="937" loading="lazy">
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="in">
+    <p><b>Hexapod หุ่นยนต์เก็บขยะอัจฉริยะ</b> เป็นงานออกแบบแนวคิด ภาพและวิดีโอหุ่นยนต์เป็นภาพจำลอง 3 มิติ</p>
+    <details><summary>เครดิตภาพถ่ายและฟอนต์</summary>
+      <p>ภาพถ่ายทั้งหมดใช้ภายใต้สัญญาอนุญาต <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> ย่อขนาดและครอบตัดบางภาพ</p>
+      <ul>
+        <li>"Burnt out bins on Edinburgh's Westfield Road (3)" <a href="https://www.flickr.com/photos/theedinburghblog/508178504">Edinburgh Blog</a></li>
+        <li>"Plastic bottles and garbage on the bank of a river" <a href="https://www.flickr.com/photos/horiavarlan/4290848934">Horia Varlan</a></li>
+        <li>"3½ Weeks After Snow Day" <a href="https://www.flickr.com/photos/chrstphre/3206027918">chrstphre campbell</a></li>
+        <li>"Demo" <a href="https://www.flickr.com/photos/plutor/3509371657">Logan Ingalls</a></li>
+        <li>"Traditional headgear for this street sweeper" <a href="https://www.flickr.com/photos/jamescridland/3362630911">James Cridland</a></li>
+        <li>"Lixão da Estrutural" <a href="https://www.flickr.com/photos/agenciasenado/15487729280">Senado Federal</a></li>
+        <li>"147" <a href="https://www.flickr.com/photos/sooperkuh/4572048565">Ralph Aichinger</a></li>
+        <li>"brachy" <a href="https://www.flickr.com/photos/32547150@N00/756539463">steve lodefink</a></li>
+        <li>"Sally Lightfoot Crab" <a href="https://www.flickr.com/photos/vsmithuk/4806866122">Vince Smith</a></li>
+      </ul>
+      <p>ฟอนต์ Kanit ใช้ภายใต้ <a href="fonts/Kanit-OFL.txt">SIL Open Font License 1.1</a></p>
+    </details>
+    <p><a href="spider.html">เว็บรุ่นแมงมุม</a> <a href="https://github.com/penraiwahey/walking-trash">GitHub</a></p>
+  </div>
 </footer>
-
-<i id="probe" hidden></i>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script>
-(()=>{
-const $=s=>document.querySelector(s);
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const lerp=(a,b,k)=>a+(b-a)*k;
-const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
-
-/* ---------- mass bars + gallery (static) ---------- */
-{
- const MB=[['Servo ขา',1236],['ชิ้นพิมพ์ขา',589],['แบตเตอรี่ + ถาด',404],['แขน + มือคีบ',340],['ลำตัว',300],['ถังท้าย + load cell',249],['อิเล็กทรอนิกส์',177],['น็อต / ลูกปืน / สาย',140]];
- const tot=3435,mx=MB[0][1];
- $('#mb').innerHTML=MB.map(([n,g])=>`<div class="r"><span>${n}</span><div class="tr"><i style="width:${g/mx*100}%"></i></div><span class="v">${g.toLocaleString()} g · ${Math.round(g/tot*100)}%</span></div>`).join('');
- const gal=$('#gal'),go=d=>{const f=gal.querySelector('figure');gal.scrollBy({left:d*(f.offsetWidth+16),behavior:'smooth'})};
- $('#gprev').onclick=()=>go(-1);$('#gnext').onclick=()=>go(1);
- gal.tabIndex=0;gal.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){go(1);e.preventDefault()}if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}});
-}
-/* ---------- torque chart (static) ---------- */
-{
- const SV=[['XL430-W250 @12V',15.3],['ST3215-HS @12V',20],['ST3215 @12V',30],['DS3235 @7.4V (PWM)',35]];
- const MAX=40,pc=v=>v/MAX*100;
- const mk=`<span class="mk s" style="left:${pc(9.8)}%"></span><span class="mk" style="left:${pc(17.2)}%"></span><span class="mk" style="left:${pc(19.7)}%"></span>`;
- $('#tq').innerHTML=SV.map(([n,v])=>`<div class="r"><span>${n}</span><div class="tr"><i style="width:${pc(v)}%"></i>${mk}</div><span class="v">${v} kg·cm</span></div>`).join('');
- $('#ax').innerHTML=[0,10,20,30,40].map(v=>`<span style="left:${pc(v)}%">${v}</span>`).join('');
-}
-
-const stage=$('#stage'),stEl=$('#st'),hzEl=$('#hz');
-if(!window.THREE||!THREE.OrbitControls){stEl.textContent='โหลดโมเดล 3D ไม่สำเร็จ ลองรีเฟรชหน้า';return}
-
-const DEG=Math.PI/180,Lc=50,Lf=85,Lt=135,RN=150,REACH=205,M0=3435,CG0=-3,A1=135,A2=125,SH={x:40,y:44},BINX=-210;
-const CG=g=>(M0*CG0+BINX*g)/(M0+g);
-const DEF=[{n:'RF',a:-40,x:80,z:72},{n:'RM',a:-90,x:0,z:92},{n:'RR',a:-140,x:-80,z:72},{n:'LF',a:40,x:80,z:-72},{n:'LM',a:90,x:0,z:-92},{n:'LR',a:140,x:-80,z:-72}];
-const GAITS={
- tripod:{b:1/2,o:{RF:0,RM:.5,RR:0,LF:.5,LM:0,LR:.5}},
- ripple:{b:2/3,o:{RR:2/3,RM:1/3,RF:0,LR:1/6,LM:5/6,LF:.5}},
- wave:{b:5/6,o:{RR:5/6,RM:4/6,RF:3/6,LR:2/6,LM:1/6,LF:0}}
-};
-const CAT={rec:{n:'รีไซเคิล',c:'#e9ad00'},gen:{n:'ทั่วไป',c:'#2f6fe0'},org:{n:'อินทรีย์',c:'#2f9e44'},haz:{n:'อันตราย',c:'#e0313f'}};
-const TYPES=[{k:'bottle',n:'ขวดพลาสติก',c:'rec',g:25,w:3,h:30},{k:'can',n:'กระป๋อง',c:'rec',g:15,w:2,h:28},{k:'paper',n:'กระดาษยับ',c:'rec',g:10,w:2,h:30},{k:'wrap',n:'ซองขนม',c:'gen',g:8,w:2,h:8},{k:'leaf',n:'เศษอาหาร',c:'org',g:40,w:2,h:12},{k:'bat',n:'ถ่านไฟฉาย',c:'haz',g:20,w:1,h:18}];
-const CAP=5;
-
-let gaitK='tripod',S=80,T=1,H=120,LIFT=40,balance=true,autoG=false,shB=0,mode='auto',paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let gph=0,cmdV=0,cmdW=0,sV=0,sW=0,act=0,state='seek',pk=null,timer=0,target=null;
-const pose={x:0,z:0,th:0};
-const cnt={rec:0,gen:0,org:0};let grams=0,total=0,hazSeen=0;
-const keys={};
-
-/* ---------- three setup ---------- */
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-stage.prepend(renderer.domElement);
-const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(38,1,10,20000);camera.position.set(720,640,860);
-const controls=new THREE.OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;controls.maxPolarAngle=1.45;controls.minDistance=350;controls.maxDistance=3600;controls.target.set(0,60,0);controls.enablePan=false;
-scene.add(new THREE.HemisphereLight(0xffffff,0x556655,.75));
-const sun=new THREE.DirectionalLight(0xffffff,.85);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-Object.assign(sun.shadow.camera,{left:-900,right:900,top:900,bottom:-900,near:100,far:5000});sun.shadow.camera.updateProjectionMatrix();
-scene.add(sun,sun.target);
-const groundMat=new THREE.MeshStandardMaterial({roughness:1});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(14000,14000),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-let grid=null;
-const probe=$('#probe');
-const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
-let INK='#111',YEL='#ffc61a',MUT='#999';
-function theme(){
- const sc=css('--scene');scene.background=new THREE.Color(sc);scene.fog=new THREE.Fog(sc,2600,6500);
- groundMat.color=new THREE.Color(css('--ground'));
- if(grid)scene.remove(grid);
- grid=new THREE.GridHelper(14000,70,css('--grid'),css('--grid'));grid.position.y=.6;scene.add(grid);
- INK='#dfe9e2';YEL='#ffc61a';MUT=css('--bandmut');
-}
-theme();
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
-new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-
-const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.1},o||{}));
-const mBody=M('#1d2a24'),mServo=M('#0f1213',{roughness:.4}),mLeg=M('#2a3a32'),mYel=M('#ffc61a',{roughness:.5}),mLens=M('#0a0d10',{roughness:.15,metalness:.6});
-const mesh=(g,m)=>{const x=new THREE.Mesh(g,m);x.castShadow=true;return x};
-function link(len,r0,r1,m){const g=new THREE.CylinderGeometry(r1,r0,len,10);g.rotateZ(-Math.PI/2);g.translate(len/2,0,0);return mesh(g,m)}
-
-/* body: follows the CAD prototype (two 3 mm plates 40 mm apart, battery under the body, camera at the front, tapered 3-slot bin) */
-const body=new THREE.Group();scene.add(body);
-const PL=[[120,45],[80,82],[0,100],[-80,82],[-120,45],[-120,-45],[-80,-82],[0,-100],[80,-82],[120,-45]];
-const shapeOf=(pts)=>{const sh=new THREE.Shape();pts.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));return sh};
-const prism=(pts,h,m)=>{const g=new THREE.ExtrudeGeometry(shapeOf(pts),{depth:h,bevelEnabled:false});g.rotateX(-Math.PI/2);return mesh(g,m)};
-{const mPl=M('#59606a',{roughness:.55}),mBat=M('#5b6fb5',{roughness:.5}),mTray=M('#6fa3d6',{roughness:.6}),mSt=M('#b9c0c4',{metalness:.6,roughness:.35});
- const top=prism(PL,3,mPl);top.position.y=20;body.add(top);
- const bot=prism(PL,3,mPl);bot.position.y=-23;body.add(bot);
- [[100,40],[100,-40],[-100,40],[-100,-40],[40,78],[40,-78],[-40,78],[-40,-78]].forEach(([x,z])=>{const c=mesh(new THREE.CylinderGeometry(3,3,40,8),mSt);c.position.set(x,0,z);body.add(c)});
- const pi=mesh(new THREE.BoxGeometry(85,16,56),M('#2f8f4e',{roughness:.7}));pi.position.set(-55,-10,0);body.add(pi);
- const bat=mesh(new THREE.BoxGeometry(138,30,46),mBat);bat.position.set(50,-44,0);body.add(bat);
- const tray=mesh(new THREE.BoxGeometry(146,4,54),mTray);tray.position.set(50,-61,0);body.add(tray);
- const cam=new THREE.Group();cam.position.set(126,0,0);cam.rotation.z=-35*DEG;body.add(cam);
- const cb=mesh(new THREE.BoxGeometry(26,38,40),mTray);cam.add(cb);
- const ln=mesh(new THREE.CylinderGeometry(9,9,10,20),mLens);ln.rotation.z=-Math.PI/2;ln.position.x=18;cam.add(ln);
- const rg=new THREE.Mesh(new THREE.TorusGeometry(9,2,8,24),M('#4fd1c5',{emissive:'#1aa39a',emissiveIntensity:.6}));rg.rotation.y=Math.PI/2;rg.position.x=23;cam.add(rg);
- const lc=mesh(new THREE.BoxGeometry(80,13,13),mSt);lc.position.set(-95,-31,0);body.add(lc);}
-/* rear bin: x -127..-277, front tapered to 90 mm wide over 75 mm, height -90..15, 3 slots side by side */
-const abd=new THREE.Group();body.add(abd);
-{const BP=[[-127,45],[-202,75],[-277,75],[-277,-75],[-202,-75],[-127,-45]];
- const shell=prism(BP,105,M('#3f9e6b',{transparent:true,opacity:.42,roughness:.35,depthWrite:false}));shell.castShadow=true;shell.position.y=-90;abd.add(shell);
- const rim=new THREE.LineSegments(new THREE.EdgesGeometry(shell.geometry),new THREE.LineBasicMaterial({color:0x1d4d33}));rim.position.y=-90;abd.add(rim);
- [-25,25].forEach(z=>{const w=mesh(new THREE.BoxGeometry(70,100,2),M('#2f7d52',{transparent:true,opacity:.5,depthWrite:false}));w.position.set(-240,-40,z);abd.add(w)});
- const ch=mesh(new THREE.BoxGeometry(125,4,40),mYel);ch.position.set(-205,19,0);abd.add(ch);
- [-1,1].forEach(s=>{const w=mesh(new THREE.BoxGeometry(125,12,3),mYel);w.position.set(-205,25,s*20);abd.add(w)});
- const cs=mesh(new THREE.BoxGeometry(12,23,23),mServo);cs.position.set(-283,20,0);abd.add(cs);}
-const binMesh={};
-['rec','gen','org'].forEach((k,i)=>{const g=new THREE.BoxGeometry(68,100,44);g.translate(0,50,0);const m=new THREE.Mesh(g,M(CAT[k].c,{roughness:.5}));m.position.set(-240,-88,(i-1)*50);m.scale.y=.02;abd.add(m);binMesh[k]=m});
-
-/* legs */
-const legs=DEF.map(d=>{
- const a=d.a*DEG,ca=Math.cos(a),sa=Math.sin(a);
- const hip=new THREE.Group();hip.position.set(d.x,0,d.z);hip.rotation.y=a;body.add(hip);
- const cx=new THREE.Group();hip.add(cx);
- cx.add(mesh(new THREE.BoxGeometry(30,34,22),mServo));cx.add(link(Lc,8,8,mLeg));
- const fm=new THREE.Group();fm.position.x=Lc;cx.add(fm);
- fm.add(mesh(new THREE.BoxGeometry(34,24,30),mServo));fm.add(link(Lf,10,8,mLeg));
- const sp=link(Lf*.5,10.6,9.2,mYel);sp.position.x=Lf*.25;fm.add(sp);
- const tb=new THREE.Group();tb.position.x=Lf;fm.add(tb);
- tb.add(mesh(new THREE.SphereGeometry(12,14,10),mServo));tb.add(link(Lt,8,2.5,mLeg));
- const ft=mesh(new THREE.SphereGeometry(5.5,10,8),mYel);ft.position.x=Lt;tb.add(ft);
- return {n:d.n,a,ca,sa,hx:d.x,hz:d.z,nx:d.x+RN*ca,nz:d.z-RN*sa,cx,fm,tb,fx:0,fy:0,fz:0,st:true,t1:0,t2:0,t3:0,L:0};
-});
-
-/* arm */
-const tur=new THREE.Group();tur.position.set(SH.x,SH.y,0);body.add(tur);
-{const g=new THREE.CylinderGeometry(24,26,20,16);g.translate(0,-11,0);tur.add(mesh(g,mServo))}
-const sh=new THREE.Group();tur.add(sh);sh.add(link(A1,9,8,mYel));
-const el=new THREE.Group();el.position.x=A1;sh.add(el);
-el.add(mesh(new THREE.SphereGeometry(11,12,10),mServo));el.add(link(A2,8,6,mLeg));
-const wr=new THREE.Group();wr.position.x=A2;el.add(wr);
-wr.add(mesh(new THREE.BoxGeometry(18,20,26),mServo));
-const fingers=[1,-1].map(s=>{const f=new THREE.Group();f.position.z=s*9;wr.add(f);const b=mesh(new THREE.BoxGeometry(30,6,4),mYel);b.position.x=17;f.add(b);f.userData.s=s;return f});
-const tip=new THREE.Object3D();tip.position.x=30;wr.add(tip);
-function ik2(r,y){let d=clamp(Math.hypot(r,y),Math.abs(A1-A2)+2,A1+A2-1);const b=Math.atan2(y,r),al=Math.acos(clamp((A1*A1+d*d-A2*A2)/(2*A1*d),-1,1)),g=Math.acos(clamp((A1*A1+A2*A2-d*d)/(2*A1*A2),-1,1));const qa=b+al,qb=b-al;return Math.sin(qa)>=Math.sin(qb)?[qa,-(Math.PI-g)]:[qb,Math.PI-g]}
-function setArm(yaw,r,y,open){tur.rotation.y=yaw;const q=ik2(r,y);sh.rotation.z=q[0];el.rotation.z=q[1];wr.rotation.z=-Math.PI/2-(q[0]+q[1]);fingers.forEach(f=>f.rotation.y=-f.userData.s*open*.45)}
-const REST=[95,75],TOP=[0,330],BAG=[-242,56];
-setArm(0,REST[0],REST[1],1);
-
-/* ground overlays */
-const cone=new THREE.Mesh(new THREE.CircleGeometry(1300,32,-55*DEG,110*DEG),new THREE.MeshBasicMaterial({color:0x4fd1c5,transparent:true,opacity:.12,depthWrite:false}));
-cone.rotation.x=-Math.PI/2;scene.add(cone);
-const polyPos=new Float32Array(8*3),polyGeo=new THREE.BufferGeometry();polyGeo.setAttribute('position',new THREE.BufferAttribute(polyPos,3));
-const polyMat=new THREE.LineBasicMaterial({color:0xffc61a});const poly=new THREE.Line(polyGeo,polyMat);scene.add(poly);
-const cogMat=new THREE.MeshBasicMaterial({color:0x2f9e44});const cog=new THREE.Mesh(new THREE.RingGeometry(9,17,24),cogMat);cog.rotation.x=-Math.PI/2;scene.add(cog);
-
-/* trash items */
-let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-let items=[];
-function makeItem(t){const g=new THREE.Group();let m;
- if(t.k==='bottle'){m=mesh(new THREE.CylinderGeometry(16,16,62,14).rotateZ(Math.PI/2),M('#a9dcef',{transparent:true,opacity:.85,roughness:.15}));g.add(m);const n=mesh(new THREE.CylinderGeometry(8,12,14,12).rotateZ(Math.PI/2),M('#a9dcef',{transparent:true,opacity:.85}));n.position.x=-38;g.add(n);const c=mesh(new THREE.CylinderGeometry(9,9,8,12).rotateZ(Math.PI/2),M('#2563c9'));c.position.x=-48;g.add(c);g.position.y=16}
- else if(t.k==='can'){g.add(mesh(new THREE.CylinderGeometry(14,14,44,16).rotateZ(Math.PI/2),M('#c8cdd2',{metalness:.7,roughness:.3})));g.add(mesh(new THREE.CylinderGeometry(14.4,14.4,18,16).rotateZ(Math.PI/2),M('#d23a3a')));g.position.y=14}
- else if(t.k==='paper'){m=mesh(new THREE.IcosahedronGeometry(20,0),M('#efece4',{flatShading:true}));m.scale.set(1.1,.8,1);g.add(m);g.position.y=15}
- else if(t.k==='wrap'){g.add(mesh(new THREE.BoxGeometry(54,6,34),M('#8b5cf6')));const s=mesh(new THREE.BoxGeometry(54,6.5,8),M('#f97316'));g.add(s);g.position.y=3}
- else if(t.k==='leaf'){m=mesh(new THREE.SphereGeometry(22,14,10),M('#6f8f2c'));m.scale.set(1.5,.35,.9);g.add(m);const b=mesh(new THREE.SphereGeometry(10,10,8),M('#8a5a2b'));b.position.set(14,4,6);b.scale.y=.6;g.add(b);g.position.y=6}
- else {g.add(mesh(new THREE.CylinderGeometry(9,9,46,14).rotateZ(Math.PI/2),M('#1b1b1b')));const c=mesh(new THREE.CylinderGeometry(9.3,9.3,10,14).rotateZ(Math.PI/2),M('#c0782a',{metalness:.5}));c.position.x=18;g.add(c);g.position.y=9}
- g.rotation.y=rnd()*Math.PI*2;return g}
-function spawn(n){
- const W=TYPES.reduce((s,t)=>s+t.w,0);
- for(let i=0;i<n;i++){
-  let r=rnd()*W,t=TYPES[0];for(const q of TYPES){r-=q.w;if(r<=0){t=q;break}}
-  let x,z,ok=false,tries=0;
-  while(!ok&&tries++<40){const a=rnd()*Math.PI*2,d=380+rnd()*1300;x=pose.x+Math.cos(a)*d;z=pose.z+Math.sin(a)*d;ok=items.every(o=>o.taken||Math.hypot(o.x-x,o.z-z)>260)}
-  const m=makeItem(t);m.position.x=x;m.position.z=z;scene.add(m);
-  items.push({t,x,z,m,taken:false,seen:false,conf:(0.8+rnd()*.18).toFixed(2)});
- }
-}
-spawn(14);
-
-/* detection labels */
-const dets=Array.from({length:8},()=>{const d=document.createElement('div');d.className='det';d.hidden=true;const s=document.createElement('span');d.appendChild(s);stage.appendChild(d);return d});
-
-/* ---------- logic ---------- */
-const local=(x,z)=>{const dx=x-pose.x,dz=z-pose.z,c=Math.cos(pose.th),s=Math.sin(pose.th);return [dx*c-dz*s,dx*s+dz*c]};
-function startPick(it){it.taken=true;state='pick';pk={it,t:0,dropped:false};cmdV=cmdW=0;target=null}
-function deposit(it){it.m.visible=false;cnt[it.t.c]++;grams+=it.t.g;total++;updBins();
- if(balance&&grams>=120&&gaitK==='tripod'){setGait('ripple');autoG=true}
- if(['rec','gen','org'].some(k=>cnt[k]>=CAP)){state='full';timer=2.8}}
-function updBins(){['rec','gen','org'].forEach(k=>{$('#b-'+k).textContent=cnt[k];$('#g-'+k).style.width=(cnt[k]/CAP*100)+'%';binMesh[k].scale.y=Math.max(.02,cnt[k]/CAP)});$('#tot').textContent=`เก็บไปแล้ว ${total} ชิ้น`}
-function emptyBag(){cnt.rec=cnt.gen=cnt.org=0;grams=0;updBins();if(autoG){setGait('tripod');autoG=false}}
-function setGait(g){gaitK=g;document.querySelectorAll('#gait button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g))}
-
-function autopilot(dt){
- if(!target||target.taken){let best=null,bd=1e9;for(const it of items){if(it.taken||it.t.c==='haz')continue;const l=local(it.x,it.z),d=Math.hypot(l[0],l[1])+Math.abs(Math.atan2(-l[1],l[0]))*120;if(d<bd){bd=d;best=it}}target=best}
- if(!target){spawn(12);return}
- const l=local(target.x,target.z),err=Math.atan2(-l[1],l[0]),dist=Math.hypot(l[0],l[1]);
- cmdW=clamp(err*2.2,-1,1);const al=Math.max(0,Math.cos(err));cmdV=clamp((dist-REACH)/160,-.4,1)*al*al;
- for(const it of items){if(it.taken||it.t.c!=='haz')continue;const h=local(it.x,it.z);if(h[0]>40&&h[0]<380&&Math.abs(h[1])<130){cmdW+=h[1]>=0?.9:-.9}}
- cmdW=clamp(cmdW,-1,1);
- if(Math.abs(dist-REACH)<28&&Math.abs(err)<.12)startPick(target);
-}
-function freeDrive(){
- cmdV=(keys.w?1:0)-(keys.s?.6:0);cmdW=(keys.a?1:0)-(keys.d?1:0);
- for(const it of items){if(it.taken||it.t.c==='haz')continue;const l=local(it.x,it.z),d=Math.hypot(l[0],l[1]),e=Math.atan2(-l[1],l[0]);if(Math.abs(d-REACH)<45&&Math.abs(e)<.3){startPick(it);break}}
-}
-function pickStep(dt){
- pk.t+=dt;const t=pk.t,it=pk.it;
- const P=body.worldToLocal(new THREE.Vector3(it.x,it.t.h,it.z));
- const dx=P.x-SH.x,dz=P.z,dy=P.y-SH.y,yawI=Math.atan2(-dz,dx),rI=Math.hypot(dx,dz);
- let yaw=0,r=REST[0],y=REST[1],open=1,carry=false;
- if(t<.35){yaw=yawI*ease(t/.35)}
- else if(t<1.05){const k=ease((t-.35)/.7);yaw=yawI;r=lerp(REST[0],rI,k);y=lerp(REST[1],dy,k)}
- else if(t<1.3){yaw=yawI;r=rI;y=dy;open=1-(t-1.05)/.25}
- else if(t<2.2){carry=true;open=0;const k=(t-1.3)/.9;if(k<.5){const e=ease(k*2);yaw=yawI*(1-e);r=lerp(rI,TOP[0],e);y=lerp(dy,TOP[1],e)}else{const e=ease((k-.5)*2);r=lerp(TOP[0],BAG[0],e);y=lerp(TOP[1],BAG[1],e)}}
- else if(t<2.45){r=BAG[0];y=BAG[1];open=(t-2.2)/.25;if(!pk.dropped){pk.dropped=true;deposit(it)}}
- else if(t<3.05){const k=ease((t-2.45)/.6);r=lerp(BAG[0],REST[0],k);y=lerp(BAG[1],REST[1],k)}
- else{pk=null;if(state==='pick')state=mode==='auto'?'seek':'free';setArm(0,REST[0],REST[1],1);return}
- setArm(yaw,r,y,open);
- if(carry){const v=new THREE.Vector3();tip.getWorldPosition(v);it.m.position.set(v.x,v.y-10,v.z)}
-}
-
-function legIK(L,fx,fy,fz){
- const qx=fx-L.hx,qz=fz-L.hz,lx=qx*L.ca-qz*L.sa,lz=qx*L.sa+qz*L.ca;
- const b=Math.atan2(-lz,lx),r=Math.hypot(lx,lz),Lh=r-Lc;
- const D=clamp(Math.hypot(Lh,fy),Math.abs(Lf-Lt)+.5,Lf+Lt-.5);
- const t2=Math.atan2(fy,Lh)+Math.acos(clamp((Lf*Lf+D*D-Lt*Lt)/(2*Lf*D),-1,1));
- const gm=Math.acos(clamp((Lf*Lf+Lt*Lt-D*D)/(2*Lf*Lt),-1,1)),t3=gm-Math.PI;
- L.cx.rotation.y=b;L.fm.rotation.z=t2;L.tb.rotation.z=t3;L.t1=b;L.t2=t2;L.t3=t3;L.L=Lh;
-}
-
-function step(dt){
- if(pk){cmdV=cmdW=0;pickStep(dt)}
- else if(state==='full'){cmdV=cmdW=0;timer-=dt;if(timer<=0){emptyBag();state=mode==='auto'?'seek':'free'}}
- else if(mode==='auto')autopilot(dt);else freeDrive();
- const G=GAITS[gaitK],b=G.b,vmax=S/(b*T),wmax=vmax/180;
- const k=Math.min(1,dt*3);sV+=(cmdV-sV)*k;sW+=(cmdW-sW)*k;
- shB+=((balance?CG(grams):0)-shB)*Math.min(1,dt*1.5);
- act=clamp(Math.hypot(sV,sW*.8),0,1);
- const vx=sV*vmax,w=sW*wmax;
- pose.x+=vx*Math.cos(pose.th)*dt;pose.z+=-vx*Math.sin(pose.th)*dt;pose.th+=w*dt;
- gph=(gph+dt/T)%1;
- body.position.set(pose.x,H,pose.z);body.rotation.y=pose.th;
- const lift=LIFT*Math.min(1,act*3);
- for(const L of legs){
-  const NX=L.nx+shB,ph=(gph+G.o[L.n])%1,pvx=-vx-w*L.nz,pvz=w*NX,Dx=pvx*b*T,Dz=pvz*b*T;
-  let fx,fy=-H,fz;
-  if(ph<b){const u=ph/b;fx=NX+Dx*(u-.5);fz=L.nz+Dz*(u-.5);L.st=true}
-  else{const s=(ph-b)/(1-b),e=(1-Math.cos(Math.PI*s))/2;fx=NX+Dx*(.5-e);fz=L.nz+Dz*(.5-e);fy=-H+lift*Math.sin(Math.PI*s);L.st=lift<1}
-  L.fx=fx;L.fy=fy;L.fz=fz;legIK(L,fx,fy,fz);
- }
-}
-
-/* support polygon & SSM */
-function hull(p){p=p.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];for(const q of p){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}for(const q of p.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}return lo.slice(0,-1).concat(up.slice(0,-1))}
-function ssm(h,c){if(h.length<3)return -999;let m=1e9;for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length],ex=b[0]-a[0],ez=b[1]-a[1];m=Math.min(m,(ex*(c[1]-a[1])-ez*(c[0]-a[0]))/Math.hypot(ex,ez))}return m}
-
-/* gait chart */
-const gc=$('#gc'),gx=gc.getContext('2d');
-function drawGait(){
- const dpr=Math.min(2,devicePixelRatio||1),W=gc.clientWidth,Hh=gc.clientHeight;
- if(gc.width!==Math.round(W*dpr)||gc.height!==Math.round(Hh*dpr)){gc.width=Math.round(W*dpr);gc.height=Math.round(Hh*dpr)}
- gx.setTransform(dpr,0,0,dpr,0,0);gx.clearRect(0,0,W,Hh);
- const G=GAITS[gaitK],lw=30,rh=Hh/6,N=120,cw=W-lw;
- gx.font='12px "IBM Plex Sans Thai",sans-serif';gx.textBaseline='middle';
- ['RF','RM','RR','LF','LM','LR'].forEach((n,i)=>{
-  gx.fillStyle=MUT;gx.fillText(n,0,i*rh+rh/2);
-  for(let k=0;k<N;k++){const g=k/N*2,ph=(g+G.o[n])%1;gx.fillStyle=ph<G.b?INK:YEL;gx.fillRect(lw+k*cw/N,i*rh+3,cw/N+.6,rh-6)}
- });
- const x=lw+(gph/2)*cw;gx.fillStyle='#ff5a67';gx.fillRect(x-1,0,2,Hh);gx.fillRect(x+cw/2-1,0,2,Hh);
-}
-
-/* ---------- render loop ---------- */
-const tmp=new THREE.Vector3();let roT=0,last=performance.now();
-function frame(now){
- const dt=Math.min(.05,(now-last)/1000);last=now;
- if(!paused)step(dt);
- // camera follow
- const tx=pose.x,tz=pose.z,ox=tx-controls.target.x,oz=tz-controls.target.z;
- controls.target.x+=ox*.08;controls.target.z+=oz*.08;camera.position.x+=ox*.08;camera.position.z+=oz*.08;
- sun.position.set(pose.x+700,1600,pose.z+500);sun.target.position.set(pose.x,0,pose.z);
- cone.position.set(pose.x,1,pose.z);cone.rotation.z=pose.th;
- // support polygon
- const stance=legs.filter(L=>L.st).map(L=>[L.fx,L.fz]);
- const hl=hull(stance),cgx=CG(grams),sm=ssm(hl,[cgx,0]);
- const c=Math.cos(pose.th),s=Math.sin(pose.th);
- hl.forEach((p,i)=>{polyPos[i*3]=pose.x+p[0]*c+p[1]*s;polyPos[i*3+1]=1.5;polyPos[i*3+2]=pose.z-p[0]*s+p[1]*c});
- if(hl.length){polyPos[hl.length*3]=polyPos[0];polyPos[hl.length*3+1]=1.5;polyPos[hl.length*3+2]=polyPos[2]}
- polyGeo.setDrawRange(0,hl.length?hl.length+1:0);polyGeo.attributes.position.needsUpdate=true;
- cog.position.set(pose.x+cgx*c,1.8,pose.z-cgx*s);
- cogMat.color.set(sm>25?'#2f9e44':sm>0?'#e9ad00':'#e0313f');
- controls.update();renderer.render(scene,camera);
- // detections
- const Wd=stage.clientWidth,Hd=stage.clientHeight;let di=0;
- for(const it of items){
-  if(it.taken||di>=dets.length)continue;
-  const l=local(it.x,it.z),d=Math.hypot(l[0],l[1]),a=Math.atan2(-l[1],l[0]);
-  if(d>1300||Math.abs(a)>55*DEG)continue;
-  if(it.t.c==='haz'&&!it.seen){it.seen=true;hazSeen++}
-  tmp.set(it.x,30,it.z).project(camera);if(tmp.z>1)continue;
-  const dv=dets[di++],sz=clamp(52000/camera.position.distanceTo(it.m.position),22,90);
-  dv.hidden=false;dv.style.left=((tmp.x+1)/2*Wd)+'px';dv.style.top=((1-tmp.y)/2*Hd)+'px';dv.style.width=sz*1.3+'px';dv.style.height=sz+'px';
-  dv.style.setProperty('--c',CAT[it.t.c].c);
-  dv.firstChild.textContent=it.t.c==='haz'?`${it.t.n} ${it.conf} · อันตราย แจ้งเตือน`:`${it.t.n} ${it.conf} · ${CAT[it.t.c].n}`;
- }
- for(;di<dets.length;di++)dets[di].hidden=true;
- drawGait();
- roT-=dt;if(roT<=0){roT=.12;readouts(sm)}
- requestAnimationFrame(frame);
-}
-function readouts(sm){
- const G=GAITS[gaitK],v=S/(G.b*T)*Math.abs(sV),ns=legs.filter(L=>L.st).length,RF=legs[0],mk=(M0+grams)/1000;
- $('#rv').textContent=`${Math.round(v)} mm/s`;
- $('#rn').textContent=`${ns} ขา`;
- $('#rs').textContent=sm<-900?'–':`${Math.round(sm)} mm`;
- $('#rt').textContent=`${Math.round(RF.t1/DEG)}° / ${Math.round(RF.t2/DEG)}° / ${Math.round(RF.t3/DEG)}°`;
- $('#rq').textContent=RF.st?`${(mk*9.81/Math.max(3,ns)*RF.L/1000/.0981).toFixed(1)} kg·cm`:'ยกขา ≈ 0';
- $('#rm').textContent=`${mk.toFixed(2)} kg`;
- let msg;
- if(paused)msg='หยุดชั่วคราว';
- else if(state==='pick')msg=pk&&pk.t<1.05?`หยุดนิ่ง 6 ขา · หยิบ ${pk.it.t.n}`:`แยกลงช่อง ${pk?CAT[pk.it.t.c].n:''}`;
- else if(state==='full')msg='ถุงเต็ม → กลับไปเทที่จุดทิ้ง (จำลอง)';
- else if(mode==='free')msg='บังคับเอง: W/S เดิน · A/D เลี้ยว · เดินเข้าใกล้ขยะเพื่อหยิบ';
- else msg=target?`AI เจอ ${target.t.n} → กำลังเดินเข้าไป`:'กำลังสแกนหาขยะ';
- stEl.textContent=msg;
- const blEl=$('#bl');blEl.hidden=!(grams>0);blEl.textContent=balance?`ถังหนัก ${grams} g → เลื่อนลำตัวไปหน้า ${Math.round(-shB)} mm${autoG?' · เปลี่ยนเป็น Ripple':''}`:`ถังหนัก ${grams} g · ปิดการปรับสมดุล`;
- hzEl.hidden=!hazSeen;hzEl.textContent=`เจอขยะอันตราย ${hazSeen} ชิ้น: แจ้งเตือน ไม่หยิบ`;
-}
-
-/* ---------- UI ---------- */
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
-const ro=new ResizeObserver(resize);ro.observe(stage);resize();
-document.querySelectorAll('#gait button').forEach(b=>b.onclick=()=>{setGait(b.dataset.g);autoG=false});
-document.querySelectorAll('#bal button').forEach(b=>b.onclick=()=>{balance=b.dataset.b==='1';document.querySelectorAll('#bal button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#padbox').hidden=mode!=='free';if(state==='seek'||state==='free')state=mode==='auto'?'seek':'free';target=null;cmdV=cmdW=0});
-const rng=(id,out,f,u)=>{const r=$(id);r.oninput=()=>{f(+r.value);$(out).textContent=(u==='s'?(+r.value).toFixed(1):r.value)+' '+(u==='s'?'s':'mm')}};
-rng('#rS','#oS',v=>S=v);rng('#rT','#oT',v=>T=v,'s');rng('#rH','#oH',v=>H=v);rng('#rL','#oL',v=>LIFT=v);
-const pb=$('#play');const setPlay=()=>pb.textContent=paused?'เล่นต่อ':'หยุดชั่วคราว';setPlay();
-pb.onclick=()=>{paused=!paused;setPlay()};
-$('#reset').onclick=()=>{items.forEach(it=>scene.remove(it.m));items=[];pose.x=pose.z=pose.th=0;sV=sW=0;state=mode==='auto'?'seek':'free';pk=null;target=null;total=0;hazSeen=0;emptyBag();setArm(0,REST[0],REST[1],1);spawn(14)};
-const keyMap={w:'w',arrowup:'w',s:'s',arrowdown:'s',a:'a',arrowleft:'a',d:'d',arrowright:'d'};
-addEventListener('keydown',e=>{const k=keyMap[e.key.toLowerCase()];if(!k||mode!=='free'||/input|textarea|select/i.test(e.target.tagName))return;keys[k]=true;if(e.key.startsWith('Arrow'))e.preventDefault()});
-addEventListener('keyup',e=>{const k=keyMap[e.key.toLowerCase()];if(k)keys[k]=false});
-document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{keys[k]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-
-step(0);requestAnimationFrame(frame);
-})();
-</script>
+<script src="site.js"></script>
 </body>
 </html>
